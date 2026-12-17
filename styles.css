@@ -799,22 +799,7 @@ a { color: var(--navy); }
   line-height: 1.52;
 }
 
-/* ---------- Interactive Simulators (Lab 1 & Lab 2) ---------- */
-.slider-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  padding: 14px 18px;
-  background: #fafbfd;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-.slider-item {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
+/* ---------- Interactive Sliders & Status Badges ---------- */
 .slider-top {
   display: flex;
   justify-content: space-between;
@@ -854,67 +839,6 @@ input[type="range"]::-webkit-slider-thumb {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
 }
 
-.sim-panels-grid {
-  display: grid;
-  grid-template-columns: 1.12fr 1fr;
-  gap: 16px;
-}
-
-.sim-subpanel {
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  overflow: hidden;
-}
-
-.sim-subhead {
-  padding: 8px 12px;
-  background: #fafbfd;
-  border-bottom: 1px solid var(--border-subtle);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.79rem;
-  font-weight: 650;
-}
-
-.sim-subpanel canvas { width: 100%; display: block; }
-
-.sim-telemetry-bar {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.tele-cell {
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 9px 11px;
-  background: #fafbfd;
-}
-
-.tele-cell .tk {
-  font-size: 0.69rem;
-  color: var(--ink-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  margin-bottom: 3px;
-}
-
-.tele-cell .tv {
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.tele-cell .ts {
-  font-size: 0.71rem;
-  color: var(--ink-muted);
-  margin-top: 2px;
-}
-
 .gate-pill {
   display: inline-flex;
   align-items: center;
@@ -928,26 +852,6 @@ input[type="range"]::-webkit-slider-thumb {
 .gate-pass { background: var(--emerald-soft); color: var(--emerald); }
 .gate-fail { background: var(--terracotta-soft); color: var(--terracotta); }
 .gate-wait { background: var(--amber-soft); color: var(--amber); }
-
-.sim-log {
-  margin-top: 14px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  max-height: 132px;
-  overflow-y: auto;
-  font-family: var(--font-mono);
-  font-size: 0.73rem;
-  background: #ffffff;
-}
-
-.sim-log-row {
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--border-subtle);
-  display: grid;
-  grid-template-columns: 56px 86px 1fr;
-  gap: 10px;
-}
-.sim-log-row:last-child { border-bottom: none; }
 
 /* Radar Lab */
 .radar-grid {
@@ -1537,20 +1441,16 @@ input[type="range"]::-webkit-slider-thumb {
   .diff-grid,
   .formula-grid,
   .radar-grid,
-  .sim-panels-grid,
   .two-col,
   .comp-grid,
   .bench-grid,
   .sgs-video-grid {
     grid-template-columns: 1fr;
   }
-  .slider-row { grid-template-columns: repeat(2, 1fr); }
-  .sim-telemetry-bar { grid-template-columns: repeat(2, 1fr); }
   .scaling-tabs { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 580px) {
   .summary-grid { grid-template-columns: 1fr; }
-  .slider-row { grid-template-columns: 1fr; }
   .container { padding: 0 18px; }
 }

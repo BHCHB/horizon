@@ -50,7 +50,7 @@
 
         <div class="hero-actions">
           <a class="pill-btn primary" href="https://arxiv.org/abs/2606.05143" target="_blank" rel="noopener">📄 Paper (arXiv)</a>
-          <a class="pill-btn" href="#simulator">⚙ Interactive Simulator</a>
+          <a class="pill-btn" href="#method">⚙ Method &amp; Pipeline</a>
           <a class="pill-btn" href="#f1">🔬 Empirical Findings</a>
           <a class="pill-btn" href="#hardware">▶ Hardware &amp; Video</a>
           <a class="pill-btn" href="#bibtex">&lt;/&gt; BibTeX</a>
@@ -65,7 +65,6 @@
       <a class="toc-link" href="#abstract">Abstract</a>
       <a class="toc-link" href="#geometry">Domain Space</a>
       <a class="toc-link" href="#method">Method &amp; Diff</a>
-      <a class="toc-link" href="#simulator">Live Simulator</a>
       <span class="toc-findings-group" aria-label="Empirical findings">
         <a class="toc-link" href="#f1" style="padding-right:4px;">Findings</a>
         <a class="toc-f-pill" href="#f1" title="F1: Dual Gates & State Restoration">F1</a>
@@ -131,7 +130,7 @@
       <div class="router-eyebrow">Before digging into the curriculum mechanics —</div>
       <h2 class="router-heading">Which failure mode breaks physical-domain expansion first?</h2>
       <div class="router-cards">
-        <a class="router-card" href="#simulator" style="--rc-color:#b83b35;">
+        <a class="router-card" href="#method" style="--rc-color:#b83b35;">
           <div class="rc-title">Learner Erosion After Rejection</div>
           <p>Even when a curriculum retracts a failed range (as in ADR/DORAEMON), gradient updates accumulated during failure persist inside the actor, critic, and normalizers.</p>
         </a>
@@ -344,114 +343,11 @@
     </div>
   </section>
 
-  <!-- ==================== 03 · LIVE RECOVERABILITY SIMULATOR ==================== -->
-  <section class="sec" id="simulator">
-    <div class="container">
-      <div class="sec-head">
-        <span class="sec-num">03</span>
-        <h2 class="sec-title">Interactive Recoverability &amp; Rollback Simulator</h2>
-      </div>
-
-      <p class="editorial-lead">
-        Run HORIZON's coupled curriculum loop directly in your browser. Compare <strong>HORIZON (full learning-state rollback)</strong> side-by-side against <strong>w/o Rollback (range-only retraction)</strong>, or isolate single-gate ablations ($L_k$-only, $C_k$-only). Adjust $\rho_{\text{grow}}$, $\alpha$, and gate thresholds in real time—or click <strong>Inject P1 Collapse</strong> to watch how state restoration recovers from an abrupt failure shock.
-      </p>
-
-      <div class="fig-frame">
-        <div class="fig-head">
-          <div class="pill-group" role="tablist" aria-label="Simulator curriculum strategy">
-            <button class="pg-btn active" data-sim-mode="compare">Split: HORIZON vs Range-Only</button>
-            <button class="pg-btn" data-sim-mode="horizon">HORIZON</button>
-            <button class="pg-btn" data-sim-mode="no_rollback">w/o Rollback</button>
-            <button class="pg-btn" data-sim-mode="lk_only">L<sub>k</sub>-Only</button>
-            <button class="pg-btn" data-sim-mode="ck_only">C<sub>k</sub>-Only</button>
-          </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button class="pill-btn sm primary" id="simPlayBtn">⏸ Pause</button>
-            <button class="pill-btn sm" id="simStepBtn">⏭ Step Phase</button>
-            <button class="pill-btn sm" id="simShockBtn" style="border-color:var(--terracotta);color:var(--terracotta);">⚡ Inject P1 Collapse</button>
-            <button class="pill-btn sm" id="simResetBtn">↺ Reset</button>
-          </div>
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-item">
-            <div class="slider-top"><span>Growth factor $\rho_{\text{grow}}$</span><span class="slider-val" id="valRho">1.50</span></div>
-            <input id="sliderRho" type="range" min="1.20" max="2.40" step="0.05" value="1.50" />
-          </div>
-          <div class="slider-item">
-            <div class="slider-top"><span>Retry bracket $\alpha$ (Eq. 2)</span><span class="slider-val" id="valAlpha">0.40</span></div>
-            <input id="sliderAlpha" type="range" min="0.15" max="0.75" step="0.05" value="0.40" />
-          </div>
-          <div class="slider-item">
-            <div class="slider-top"><span>Candidate tracking $\eta_e$</span><span class="slider-val" id="valEtaE">0.50</span></div>
-            <input id="sliderEtaE" type="range" min="0.30" max="0.75" step="0.05" value="0.50" />
-          </div>
-          <div class="slider-item">
-            <div class="slider-top"><span>Retention tol. $\delta_e, \delta_R$</span><span class="slider-val" id="valDelta">5%</span></div>
-            <input id="sliderDelta" type="range" min="0.02" max="0.20" step="0.01" value="0.05" />
-          </div>
-        </div>
-
-        <div class="fig-body">
-          <div class="sim-panels-grid">
-            <div class="sim-subpanel">
-              <div class="sim-subhead">
-                <span>Physical Boundary Frontier &amp; $\alpha$-Bracket</span>
-                <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">Base (0) → Limit b (1)</span>
-              </div>
-              <canvas id="simFrontierCanvas"></canvas>
-            </div>
-
-            <div class="sim-subpanel">
-              <div class="sim-subhead">
-                <span>Coupled Learner State Trajectory ($\theta$-Space)</span>
-                <span class="mono" style="font-size:0.7rem;color:var(--amber);">Dashed arc = Restore θ★</span>
-              </div>
-              <canvas id="simStateCanvas"></canvas>
-            </div>
-          </div>
-
-          <div class="sim-telemetry-bar">
-            <div class="tele-cell">
-              <div class="tk">Accepted Reach $f^\star$</div>
-              <div class="tv" id="teleReach">10%</div>
-              <div class="ts" id="teleReachSub">Running…</div>
-            </div>
-            <div class="tele-cell">
-              <div class="tk">Est. Base Error</div>
-              <div class="tv" id="teleBaseErr">0.105</div>
-              <div class="ts" id="teleBaseErrSub">ref e★ = 0.105</div>
-            </div>
-            <div class="tele-cell">
-              <div class="tk">Feasibility $L_k$</div>
-              <div class="tv" id="teleLk">—</div>
-              <div class="ts" id="teleLkSub">η<sub>e</sub> ≤ 0.50, η<sub>ℓ</sub> ≥ 0.85</div>
-            </div>
-            <div class="tele-cell">
-              <div class="tk">Retention $C_k$</div>
-              <div class="tv" id="teleCk">—</div>
-              <div class="ts" id="teleCkSub">±5% local tolerance</div>
-            </div>
-            <div class="tele-cell">
-              <div class="tk">Joint Gate $S_k$</div>
-              <div class="tv" id="teleVerdict">—</div>
-              <div class="ts" id="teleVerdictSub">Rollbacks: 0</div>
-            </div>
-          </div>
-
-          <div class="sim-log" id="simEventLog"></div>
-
-          <p class="interactive-hint"><strong>Interactive mechanistic simulation.</strong> Observe how range-only retraction leaves $\theta$ trapped in the upper forgetting basin after a harsh proposal, whereas HORIZON's dashed rewind snaps $\theta \to \theta^\star$ and converts the failed boundary $f^-$ into a clean $\alpha$-retry.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 04 · EMPIRICAL FINDINGS F1–F4 ==================== -->
+  <!-- ==================== 03 · EMPIRICAL FINDINGS F1–F4 ==================== -->
   <section class="sec" id="findings">
     <div class="container">
       <div class="sec-head">
-        <span class="sec-num">04</span>
+        <span class="sec-num">03</span>
         <h2 class="sec-title">Empirical Findings &amp; Mechanistic Evidence</h2>
       </div>
 
@@ -749,11 +645,11 @@
     </div>
   </section>
 
-  <!-- ==================== 05 · TABBED PROTOCOL & SPECS (tune-to-learn DNA) ==================== -->
+  <!-- ==================== 04 · TABBED PROTOCOL & SPECS (tune-to-learn DNA) ==================== -->
   <section class="sec" id="protocol">
     <div class="container">
       <div class="sec-head">
-        <span class="sec-num">05</span>
+        <span class="sec-num">04</span>
         <h2 class="sec-title">Controller Architecture, Curriculum &amp; Evaluation Specification</h2>
       </div>
 
@@ -829,11 +725,11 @@ link_inertial_scaling:   Derived consistently from scaled geometry across parall
     </div>
   </section>
 
-  <!-- ==================== 06 · HARDWARE TRANSFER & SWISS VIDEO PLAYER ==================== -->
+  <!-- ==================== 05 · HARDWARE TRANSFER & SWISS VIDEO PLAYER ==================== -->
   <section class="sec" id="hardware">
     <div class="container">
       <div class="sec-head">
-        <span class="sec-num">06</span>
+        <span class="sec-num">05</span>
         <h2 class="sec-title">Fixed-Weight Hardware Transfer &amp; Supplementary Video</h2>
       </div>
 
@@ -881,11 +777,11 @@ link_inertial_scaling:   Derived consistently from scaled geometry across parall
     </div>
   </section>
 
-  <!-- ==================== 07 · BIBTEX ==================== -->
+  <!-- ==================== 06 · BIBTEX ==================== -->
   <section class="sec" id="bibtex">
     <div class="container">
       <div class="sec-head">
-        <span class="sec-num">07</span>
+        <span class="sec-num">06</span>
         <h2 class="sec-title">BibTeX</h2>
       </div>
 
