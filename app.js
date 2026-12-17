@@ -3,7 +3,7 @@
 
 (function () {
   const DIFF_NOTES = {
-    warn_retract: "<strong>Why Range-Only Retraction Fails (Line 9):</strong> Moving the physical distribution back to D★ changes future rollouts, yet leaves corrupted policy weights θ in place. In Table 2, omitting rollback cuts OOD-all from 36.8% to 26.3% and doubles Base tracking error (0.106 → 0.215).",
+    warn_retract: "<strong>Why Range-Only Retraction Fails (Line 9):</strong> Moving the physical distribution back to D★ changes future rollouts, yet leaves corrupted policy weights θ in place. In Table 2, omitting rollback cuts OOD-all from 36.8% to 27.8% (−9.0 pp) and raises Base tracking error by 0.084 m/s (0.106 → 0.190).",
     warn_norm: "<strong>Hidden Learner State (Line 10):</strong> Even non-collapsing failures (Disturbance P2) skew empirical observation normalizers, Adam momentum, and critic value baselines—degrading subsequent continuation by 5.21 pp CS-AUC unless restored.",
     add_ckpt: "<strong>Coupled Checkpoint Anchor (Line 1):</strong> HORIZON treats curriculum progress as a joint state (θ★, optimizer★, LR★, normalizers★, D★) plus accepted-domain reference metrics (e★, R★).",
     chg_prop: "<strong>Focused Bracketed Proposal (Line 3):</strong> Expands one selected domain group g_k per phase while other active groups stay randomized over their accepted intervals. Uses geometric growth Γ before failure and α-interpolation (α=0.4) after failure.",
@@ -175,8 +175,6 @@
         cards.forEach(c => c.classList.toggle("picked", c === card));
 
         if (pick === "wide") {
-          const allBtn = document.querySelector('[data-bench-cat="all"]');
-          if (allBtn) allBtn.click();
           const row = document.querySelector('#table2Body tr[data-row-id="direct_wide"]');
           if (row) row.click();
         } else if (pick === "adaptive") {

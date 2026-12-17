@@ -453,7 +453,7 @@
       cs_ood: {
         xKey: "csAuc", xSd: "csAucSd", xLabel: "CS-AUC (%) ↑", xMin: 24, xMax: 73, invertX: false,
         yKey: "ood",   ySd: "oodSd",   yLabel: "OOD-all Success (%) ↑", yMin: 5, yMax: 42,
-        callout: "Key Finding: OpenAI ADR (61.5%) and w/o rollback (60.4%) nearly match HORIZON in CS-AUC (62.5%), yet drop sharply at the strongest joint shift (19.8% and 26.3% vs 36.8%)."
+        callout: "Key Finding: OpenAI ADR (61.5%) and w/o rollback (60.9%) nearly match HORIZON in CS-AUC (62.5%), yet drop sharply at the strongest joint shift (19.8% and 27.8% vs 36.8%)."
       },
       err_ood: {
         xKey: "baseErr", xSd: "baseErrSd", xLabel: "Base Tracking Error (m/s) ↓  (left is better)", xMin: 0.04, xMax: 0.45, invertX: false,
@@ -463,7 +463,7 @@
       err_cs: {
         xKey: "baseErr", xSd: "baseErrSd", xLabel: "Base Tracking Error (m/s) ↓  (left is better)", xMin: 0.04, xMax: 0.45, invertX: false,
         yKey: "csAuc",   ySd: "csAucSd",   yLabel: "CS-AUC (%) ↑", yMin: 24, yMax: 68,
-        callout: "Integrated Robustness vs Nominal Accuracy: HORIZON (Core) achieves the highest CS-AUC (62.5%) while maintaining near-nominal Base tracking (0.106 m/s — half of ADR and w/o rollback)."
+        callout: "Integrated Robustness vs Nominal Accuracy: HORIZON (Core) achieves the highest CS-AUC (62.5%) while maintaining near-nominal Base tracking (0.106 m/s vs. 0.206 for ADR and 0.190 for w/o rollback)."
       }
     };
 
@@ -476,7 +476,6 @@
     };
 
     let activePreset = "cs_ood";
-    let activeCat = "all";
     let selectedId = "horizon_core";
     let sortKey = "ood";
     let sortAsc = false;
@@ -530,8 +529,8 @@
       const labelOffsets = {
         cs_ood: {
           horizon_core: [-12, 4, "end"],
-          horizon_full: [-11, -6, "end"],
-          wo_rollback:  [-11, 13, "end"],
+          horizon_full: [-11, -10, "end"],
+          wo_rollback:  [-11, 15, "end"],
           openai_adr:   [-10, 16, "end"],
           doraemon:     [-10, 4, "end"],
           linear:       [-9, -9, "end"],
@@ -543,7 +542,7 @@
         },
         err_ood: {
           horizon_core: [12, 4, "start"],
-          horizon_full: [11, 4, "start"],
+          horizon_full: [-11, 4, "end"],
           wo_rollback:  [11, 4, "start"],
           openai_adr:   [11, 4, "start"],
           linear:       [-10, -8, "end"],
@@ -557,8 +556,8 @@
         err_cs: {
           horizon_core: [12, -9, "start"],
           horizon_full: [-10, 12, "end"],
-          openai_adr:   [10, -7, "start"],
-          wo_rollback:  [10, 14, "start"],
+          openai_adr:   [10, -8, "start"],
+          wo_rollback:  [10, 15, "start"],
           doraemon:     [-10, 4, "end"],
           linear:       [10, 5, "start"],
           distillation: [10, 4, "start"],
@@ -571,7 +570,6 @@
 
       // Points with ±SD crosshairs
       const points = DATA.table2.map(m => {
-        const visible = activeCat === "all" || m.category === activeCat || m.id === "horizon_core";
         const cx = mx(m[cfg.xKey]);
         const cy = my(m[cfg.yKey]);
         const dx = Math.abs(mx(m[cfg.xKey] + m[cfg.xSd]) - cx);
@@ -580,19 +578,18 @@
         const isSel = m.id === selectedId;
         const isCore = m.id === "horizon_core";
         const r = isCore ? 8.5 : (isSel ? 7.5 : 6);
-        const op = visible ? 1 : 0.16;
 
         const [ox, oy, anchor] = (labelOffsets[activePreset] && labelOffsets[activePreset][m.id]) || [10, 4, "start"];
         const lx = cx + ox;
         const ly = cy + oy;
 
         return `
-          <g class="scatter-pt" data-method-id="${m.id}" opacity="${op}" style="cursor:pointer;">
+          <g class="scatter-pt" data-method-id="${m.id}" style="cursor:pointer;">
             <line x1="${cx - dx}" y1="${cy}" x2="${cx + dx}" y2="${cy}" stroke="${col}" stroke-width="1.5" opacity="0.65"/>
             <line x1="${cx}" y1="${cy - dy}" x2="${cx}" y2="${cy + dy}" stroke="${col}" stroke-width="1.5" opacity="0.65"/>
             ${isSel ? `<circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="3 2"/>` : ""}
             <circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="#ffffff" stroke-width="2"/>
-            ${visible ? `<text x="${lx}" y="${ly}" text-anchor="${anchor}" font-family="Inter, sans-serif" font-size="${isCore || isSel ? 11 : 10}" font-weight="${isCore || isSel ? 700 : 500}" fill="${isCore ? "#0f172a" : "#334155"}">${m.name}</text>` : ""}
+            <text x="${lx}" y="${ly}" text-anchor="${anchor}" font-family="Inter, sans-serif" font-size="${isCore || isSel ? 11 : 10}" font-weight="${isCore || isSel ? 700 : 500}" fill="${isCore ? "#0f172a" : "#334155"}">${m.name}</text>
           </g>
         `;
       }).join("");
@@ -673,8 +670,7 @@
     }
 
     function renderTable() {
-      const filtered = DATA.table2.filter(m => activeCat === "all" || m.category === activeCat);
-      const sorted = [...filtered].sort((a, b) => {
+      const sorted = [...DATA.table2].sort((a, b) => {
         const diff = a[sortKey] - b[sortKey];
         return sortAsc ? diff : -diff;
       });
@@ -727,16 +723,6 @@
         activePreset = btn.dataset.benchPreset;
         renderScatter();
         renderFocus();
-      });
-    });
-
-    document.querySelectorAll("[data-bench-cat]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("[data-bench-cat]").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeCat = btn.dataset.benchCat;
-        renderScatter();
-        renderTable();
       });
     });
 

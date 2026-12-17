@@ -1,10 +1,10 @@
 // Verified quantitative data strictly audited against:
 // "HORIZON: Recoverable Physical-Domain Expansion for Policy Generalization"
-// Main Text (Tables 1-2, Figs 1-5) + Full Appendix (Tables 4-18) + Official Plotting CSVs
+// Main Text (Tables 1-2, Figs 1-5) + Full Appendix (Tables 3-25) + Official Plotting CSVs
 
 window.HORIZON_DATA = {
   // Exact 7-domain palette synchronized with paper Figures 1, 3, and 4
-  // Parameter bounds strictly match Appendix Table 8 (tab:domain_ranges)
+  // Parameter bounds strictly match Appendix Table 10 (tab:domain_ranges)
   // Range reach percentages strictly match vis1_barrier_crossing_from_width_bands_source_data.csv
   domains: [
     {
@@ -32,7 +32,7 @@ window.HORIZON_DATA = {
       isCore: true,
       color: "#D49B38",
       rcsAuc: 64.1,
-      rangeReach: { base: 3.45, mlp: 66.51, transformer: 60.03, delta: -6.49 },
+      rangeReach: { base: 3.45, mlp: 66.51, transformer: 60.02, delta: -6.49 },
       isolatedCore: { mean: 92.1, sd: 1.1 },
       isolatedFull: { mean: 87.3, sd: 1.2 },
       params: [
@@ -122,7 +122,7 @@ window.HORIZON_DATA = {
     }
   ],
 
-  // Section 01 Radar Data — 100% strictly audited against Appendix Table 10 & Fig. 3b CSV (zero estimated polygons)
+  // Section 01 Radar Data — 100% strictly audited against Appendix Table 13 & Fig. 3b CSV (zero estimated polygons)
   // Contiguous 7-axis order: [actuation, mass, com, disturbance] (4 Core) -> [contact, inertia, initial_state] (3 Non-Core)
   radarCapability: {
     horizon_core: {
@@ -216,7 +216,7 @@ window.HORIZON_DATA = {
       fill: "rgba(29, 78, 137, 0.19)",
       dash: [],
       lineWidth: 2.3,
-      values: { actuation: 46.26, mass: 60.03, com: 42.80, disturbance: 54.73, contact: 68.30, inertia: 56.91, initial_state: 58.74 }
+      values: { actuation: 46.26, mass: 60.02, com: 42.80, disturbance: 54.73, contact: 68.30, inertia: 56.91, initial_state: 58.74 }
     },
     mlp: {
       id: "mlp",
@@ -238,7 +238,7 @@ window.HORIZON_DATA = {
     }
   },
 
-  // Table 1 (Main) + Appendix Table 13 (tab:restoration_ablation_full): exact entries
+  // Table 1 (Main) + Appendix Table 17 (tab:restoration_ablation_full): exact entries
   table1: [
     {
       id: "ck_retention",
@@ -294,7 +294,7 @@ window.HORIZON_DATA = {
       withoutMean: 63.02,
       withoutSd: null,
       delta: "+7.60 pp",
-      insight: "Main text Table 1 endpoint estimate (matched continuation ranges & PPO budgets). Appendix Table 13 (5 continuation seeds): 70.62 ± 0.40 vs 63.02 ± 0.93; Immediate Base 98.11% vs 2.87%."
+      insight: "Main text Table 1 endpoint estimate (matched continuation ranges & PPO budgets). Appendix Table 17 (5 continuation seeds): 70.62 ± 0.40 vs 63.02 ± 0.93; Immediate Base 98.11% vs 2.87%."
     },
     {
       id: "restore_p2",
@@ -308,11 +308,11 @@ window.HORIZON_DATA = {
       withoutMean: 75.41,
       withoutSd: null,
       delta: "+5.21 pp",
-      insight: "Main text Table 1 endpoint estimate extending recovery evidence to failure without immediate collapse. Appendix Table 13: 80.62 ± 0.37 vs 75.41 ± 0.69."
+      insight: "Main text Table 1 endpoint estimate extending recovery evidence to failure without immediate collapse. Appendix Table 17: 80.62 ± 0.37 vs 75.41 ± 0.69."
     }
   ],
 
-  // Figure 4b + Appendix Table 16 (tab:pair_diagnostics): exact F, O, and Joint Success
+  // Figure 4b + Appendix Table 23 (tab:pair_diagnostics): exact F, O, and Joint Success
   pairwiseInteractions: [
     { a: "actuation", b: "com", label: "Act. + COM", gain: 33.21, oGain: 13.35, jointSucc: 67.99, detail: "Strongest facilitation: F = +33.21 pp range reach, O = +13.35 pp isolated-group success, 67.99% joint success. Directly motivates adding COM to unblock actuation." },
     { a: "disturbance", b: "com", label: "Dist. + COM", gain: 14.91, oGain: 17.51, jointSucc: 62.33, detail: "Strong facilitation in both reach (F = +14.91 pp) and isolated success (O = +17.51 pp, highest O among all 10 pairs); 62.33% joint success." },
@@ -335,7 +335,7 @@ window.HORIZON_DATA = {
       isQualitative: true,
       displayDelta: "Full > Core",
       headline: "Full leads on isolated non-Core shifts (97.8–99.0%); Core still retains 91.0–94.5%",
-      detail: "Appendix Table 10: Contact (Core 94.5 vs Full 98.5%), Inertia (91.0 vs 97.8%), Initial state (92.0 vs 99.0%). On all 4 Core groups, Core leads Full (Act 69.3 vs 63.4, Mass 92.1 vs 87.3, Dist 68.0 vs 62.9, COM 71.1 vs 69.0)."
+      detail: "Appendix Table 13: Contact (Core 94.5 vs Full 98.5%), Inertia (91.0 vs 97.8%), Initial state (92.0 vs 99.0%). On all 4 Core groups, Core leads Full (Act 69.3 vs 63.4, Mass 92.1 vs 87.3, Dist 68.0 vs 62.9, COM 71.1 vs 69.0)."
     },
     {
       stage: "3 Active Groups",
@@ -343,7 +343,7 @@ window.HORIZON_DATA = {
       delta: 0.88,
       displayDelta: "+0.88 pp",
       headline: "Core pulls ahead immediately on 3-way joint OOD combinations (20 / 35 wins)",
-      detail: "Appendix Table 18 (fixed-checkpoint sweep): Core mean 57.27% vs. Full mean 56.39% (+0.88 pp, 20 Core wins vs. 15 Full wins)."
+      detail: "Appendix Table 25 (fixed-checkpoint sweep): Core mean 57.27% vs. Full mean 56.39% (+0.88 pp, 20 Core wins vs. 15 Full wins)."
     },
     {
       stage: "4 Active Groups",
@@ -351,7 +351,7 @@ window.HORIZON_DATA = {
       delta: 3.84,
       displayDelta: "+3.84 pp",
       headline: "Core's advantage quadruples at 4 simultaneous shifts (22 / 35 wins)",
-      detail: "Appendix Table 18: Core mean 46.55% vs. Full mean 42.71% (+3.84 pp, 22 Core wins vs. 13 Full wins)."
+      detail: "Appendix Table 25: Core mean 46.55% vs. Full mean 42.71% (+3.84 pp, 22 Core wins vs. 13 Full wins)."
     },
     {
       stage: "5 Active Groups",
@@ -359,7 +359,7 @@ window.HORIZON_DATA = {
       delta: 6.75,
       displayDelta: "+6.75 pp",
       headline: "Core widens its lead to +6.75 pp on 5-way joint shifts (15 / 21 wins)",
-      detail: "Appendix Table 18: Core mean 39.06% vs. Full mean 32.31%. Across all 91 combinations (3–5 groups): Core 48.94% vs. Full 45.57% (+3.37 pp, 57/91 wins)."
+      detail: "Appendix Table 25: Core mean 39.06% vs. Full mean 32.31%. Across all 91 combinations (3–5 groups): Core 48.94% vs. Full 45.57% (+3.37 pp, 57/91 wins)."
     },
     {
       stage: "7 Groups (OOD-all)",
@@ -367,7 +367,7 @@ window.HORIZON_DATA = {
       delta: 8.70,
       displayDelta: "+8.70 pp",
       headline: "Across 5 independent training seeds, Core beats Full by +8.7 pp on OOD-all",
-      detail: "Table 2: Core 36.8 ± 2.5% vs. Full 28.1 ± 1.8% OOD-all (CS-AUC 62.5 vs. 59.1%) using ~45k vs ~60k updates. On targeted Core + 1 non-Core shifts (App. Table 17): +12.6 (contact), +10.0 (inertia), +10.2 pp (initial state)."
+      detail: "Table 2: Core 36.8 ± 2.5% vs. Full 28.1 ± 1.8% OOD-all (CS-AUC 62.5 vs. 59.1%) using ~45k vs ~60k updates. On targeted Core + 1 non-Core shifts (App. Table 24): +12.6 (contact), +10.0 (inertia), +10.2 pp (initial state)."
     }
   ],
 
@@ -488,11 +488,11 @@ window.HORIZON_DATA = {
       name: "w/o rollback",
       category: "ablation",
       categoryLabel: "Ablations",
-      ood: 26.3, oodSd: 2.6,
-      baseErr: 0.215, baseErrSd: 0.007,
-      csAuc: 60.4, csAucSd: 1.1,
+      ood: 27.8, oodSd: 1.5,
+      baseErr: 0.190, baseErrSd: 0.004,
+      csAuc: 60.9, csAucSd: 0.7,
       budget: "~45k updates",
-      note: "Retains HORIZON's gates, retraction, and α-retry, but keeps terminal failed learner state: OOD-all drops 10.5 pp and Base error doubles."
+      note: "Retains HORIZON's gates, retraction, α-retry, and latest accepted checkpoint return, but leaves failed learner updates live: OOD-all drops 9.0 pp and Base tracking error rises by 0.084 m/s."
     }
   ],
 

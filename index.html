@@ -95,9 +95,9 @@
       <div class="summary-grid">
         <a class="summary-card" href="#f1">
           <div class="sc-top"><span class="sc-tag">FINDING F1</span><span class="mono" style="font-size:0.72rem;color:var(--emerald);">Table 1</span></div>
-          <div class="sc-metric">+10.5 pp</div>
+          <div class="sc-metric">+9.0 pp</div>
           <div class="sc-title">Rollback prevents silent learner erosion</div>
-          <div class="sc-desc">36.8% vs. 26.3% OOD-all w/o rollback; Base tracking error cut in half (0.106 vs. 0.215).</div>
+          <div class="sc-desc">36.8% vs. 27.8% OOD-all w/o rollback; Base tracking error lowered by 0.084 m/s (0.106 vs. 0.190).</div>
         </a>
 
         <a class="summary-card" href="#f2">
@@ -156,18 +156,18 @@
       </div>
 
       <p class="editorial-lead">
-        Training over wider physical intervals does not automatically produce stronger closed-loop control. Inspect the exact <strong>7-group isolated control capability</strong> (Appendix Table 10) separately from <strong>accepted training-range reach</strong> (Figure 3b), and sweep the shared evaluation severity $s \in [0, 1]$ to read the exact interpolated physical bounds across all seven groups (Appendix Table 8).
+        Training over wider physical intervals does not automatically produce stronger closed-loop control. Inspect the exact <strong>7-group isolated control capability</strong> (Appendix Table 13) separately from <strong>accepted training-range reach</strong> (Figure 3b), and sweep the shared evaluation severity $s \in [0, 1]$ to read the exact interpolated physical bounds across all seven groups (Appendix Table 10).
       </p>
 
       <div class="fig-frame">
         <div class="fig-head">
           <div>
             <div class="fig-title">Interactive 7-Group Capability &amp; Range-Reach Explorer</div>
-            <div class="fig-sub" id="radarFigSub">Appendix Table 10 isolated OOD success (%) · 4 contiguous Core axes (right) vs. 3 non-Core axes (left)</div>
+            <div class="fig-sub" id="radarFigSub">Appendix Table 13 isolated OOD success (%) · 4 contiguous Core axes (right) vs. 3 non-Core axes (left)</div>
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
             <div class="pill-group" role="tablist" aria-label="Radar metric view">
-              <button class="pg-btn active" data-radar-view="capability">Control Capability (Table 10)</button>
+              <button class="pg-btn active" data-radar-view="capability">Control Capability (Table 13)</button>
               <button class="pg-btn" data-radar-view="reach">Accepted Range Reach (Fig. 3b)</button>
             </div>
           </div>
@@ -177,7 +177,7 @@
           <div class="radar-grid">
             <div>
               <div id="radarOverlayBar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-                <span style="font-size:0.75rem;font-weight:600;color:var(--ink-muted);">Compare overlay (Appendix Table 10):</span>
+                <span style="font-size:0.75rem;font-weight:600;color:var(--ink-muted);">Compare overlay (Appendix Table 13):</span>
                 <div class="pill-group" role="tablist" aria-label="Comparison baseline">
                   <button class="pg-btn active" data-cap-compare="core_full">Core vs. Full</button>
                   <button class="pg-btn" data-cap-compare="gram">+ GRAM</button>
@@ -189,7 +189,7 @@
                 <canvas id="radarCanvas"></canvas>
                 <div class="legend-strip" id="radarLegendStrip"></div>
               </div>
-              <p class="interactive-hint" id="radarHint"><strong>Interactive.</strong> Hover any axis on the radar to inspect exact mean ± SD values from Appendix Table 10; switch tabs above to view measured accepted training reach (Fig. 3b) without mixing units.</p>
+              <p class="interactive-hint" id="radarHint"><strong>Interactive.</strong> Hover any axis on the radar to inspect exact mean ± SD values from Appendix Table 13; switch tabs above to view measured accepted training reach (Fig. 3b) without mixing units.</p>
             </div>
 
             <div>
@@ -377,11 +377,11 @@
             <div class="ablation-list" id="table1Container"></div>
 
             <div class="interaction-callout" style="margin-top:14px;">
-              <strong>Extended Failure Evidence (P3–P6):</strong> Across four additional actuation parent trajectories, restoring the learning state improves endpoint CS-AUC in 3 of 4 cases with a mean paired gain of <strong class="mono">+2.13 ± 1.86 pp</strong> (complete 6-event set includes <span class="mono">−0.38 pp</span> on P5).
+              <strong>Extended Failure Evidence (11 Events, P1–P11 · Table 18):</strong> Across all 11 eligible parent failure events, restoring learning state improves endpoint CS-AUC in <strong>9 of 11</strong> cases with a mean event-level difference of <strong class="mono">+2.47 ± 2.73 pp</strong> (7 collapse events: <span class="mono">+2.49 ± 3.20 pp</span>, 5/7 positive; 4 non-collapse events: <span class="mono">+2.45 ± 2.11 pp</span>, 4/4 positive; includes negative cases P5 <span class="mono">−0.38 pp</span> and P10 <span class="mono">−2.09 pp</span>).
             </div>
 
             <details class="values-disclosure">
-              <summary>Values as a table (Paper Table 1 + Appendix Tables 11, 13 &amp; 14)</summary>
+              <summary>Values as a table (Paper Table 1 + Appendix Tables 14, 17 &amp; 18)</summary>
               <table class="values-table">
                 <thead><tr><th>Component / Failure Case</th><th>Evaluation</th><th>With / Restore</th><th>Without / Range-only</th><th>Delta</th></tr></thead>
                 <tbody>
@@ -392,12 +392,12 @@
                   <tr><td>Actuation P1 (collapse)</td><td>Immediate / Endpoint CS-AUC (%)</td><td class="mono"><strong>75.68 / 70.62 ± 0.40</strong></td><td class="mono">1.05 / 63.02 ± 0.93</td><td class="mono" style="color:var(--emerald);">+7.60 pp end</td></tr>
                   <tr><td>Disturbance P2 (no collapse)</td><td>Immediate / Endpoint Base (%)</td><td class="mono"><strong>98.77 / 97.85 ± 0.48</strong></td><td class="mono">92.72 / 88.57 ± 0.93</td><td class="mono" style="color:var(--emerald);">+9.28 pp end</td></tr>
                   <tr><td>Disturbance P2 (no collapse)</td><td>Immediate / Endpoint CS-AUC (%)</td><td class="mono"><strong>84.68 / 80.62 ± 0.37</strong></td><td class="mono">81.31 / 75.41 ± 0.69</td><td class="mono" style="color:var(--emerald);">+5.21 pp end</td></tr>
-                  <tr><td>Actuation P3 / P4 / P5 / P6</td><td>Endpoint CS-AUC (%)</td><td class="mono"><strong>76.64 / 80.59 / 72.47 / 79.70</strong></td><td class="mono">74.68 / 77.60 / 72.85 / 75.76</td><td class="mono" style="color:var(--emerald);">+2.13 ± 1.86 pp</td></tr>
-                  <tr><td>All 6 parent events ($n=6$)</td><td>Mean Restore − Range-only (App. Tab. 14)</td><td class="mono" colspan="2">ΔBase: <strong>+4.30 ± 4.86</strong> · ΔCS-AUC: <strong>+3.55 ± 2.74</strong></td><td class="mono" style="color:var(--emerald);">ΔSev-1: +5.90 ± 4.19</td></tr>
+                  <tr><td>P1–P6 ($n=6$, 5/6 positive)</td><td>Mean Restore − Range-only (App. Tab. 18)</td><td class="mono" colspan="2">ΔBase: <strong>+4.30 ± 4.86</strong> · ΔCS-AUC: <strong>+3.55 ± 2.74</strong></td><td class="mono" style="color:var(--emerald);">ΔSev-1: +5.90 ± 4.19</td></tr>
+                  <tr><td>All 11 events (P1–P11, 9/11 positive)</td><td>Event-level ΔCS-AUC (App. Tab. 18)</td><td class="mono" colspan="2">Collapse ($n=7$): <strong>+2.49 ± 3.20</strong> · No collapse ($n=4$): <strong>+2.45 ± 2.11</strong></td><td class="mono" style="color:var(--emerald);"><strong>+2.47 ± 2.73 pp</strong></td></tr>
                 </tbody>
               </table>
               <div style="margin-top:10px;font-size:0.78rem;color:var(--ink-muted);">
-                <strong>Phase Predictive Diagnostic (Appendix Table 11, 1,503 phases across 65 runs):</strong> Phases passing $L_k = C_k = 1$ ($n=656$) advance frontier in <strong>85.8%</strong> of subsequent 3-phase windows ($+0.0635$), vs. <strong>55.6%</strong> ($+0.0285$) for $L_k=1, C_k=0$ ($n=414$) and <strong>16.2%</strong> ($+0.0100$) for low-length phases ($n=433$).
+                <strong>Phase Predictive Diagnostic (Appendix Table 14, 1,503 phases across 65 runs):</strong> Phases passing $L_k = C_k = 1$ ($n=656$) advance frontier in <strong>85.8%</strong> of subsequent 3-phase windows ($+0.0635$), vs. <strong>55.6%</strong> ($+0.0285$) for $L_k=1, C_k=0$ ($n=414$) and <strong>16.2%</strong> ($+0.0100$) for low-length phases ($n=433$).
               </div>
             </details>
           </div>
@@ -508,7 +508,7 @@
             </div>
 
             <details class="values-disclosure">
-              <summary>Values as a table (Base-DR RCS-AUC &amp; Appendix Table 16: Pairwise Joint %, F, O)</summary>
+              <summary>Values as a table (Base-DR RCS-AUC &amp; Appendix Table 23: Pairwise Joint %, F, O)</summary>
               <div class="two-col" style="margin-top:8px;">
                 <table class="values-table">
                   <thead><tr><th>Domain Group</th><th>Base-DR RCS-AUC</th><th>Core Isol. (%)</th><th>Full Isol. (%)</th></tr></thead>
@@ -558,7 +558,7 @@
             <div class="interaction-callout" id="scalingDetail" style="margin-top:12px;"></div>
 
             <details class="values-disclosure">
-              <summary>Values as a table (Appendix Tables 17 &amp; 18: 91-Combo Sweep &amp; Targeted Core Extensions)</summary>
+              <summary>Values as a table (Appendix Tables 24 &amp; 25: 91-Combo Sweep &amp; Targeted Core Extensions)</summary>
               <div class="two-col" style="margin-top:8px;">
                 <table class="values-table">
                   <thead><tr><th>Active Groups</th><th>Combos</th><th>Core (%)</th><th>Full (%)</th><th>Diff (pp)</th><th>Wins</th></tr></thead>
@@ -600,13 +600,6 @@
               <button class="pg-btn" data-bench-preset="err_ood">Base Error vs. OOD-all</button>
               <button class="pg-btn" data-bench-preset="err_cs">Base Error vs. CS-AUC</button>
             </div>
-            <div class="pill-group">
-              <button class="pg-btn active" data-bench-cat="all">All (11)</button>
-              <button class="pg-btn" data-bench-cat="adaptive">Adaptive DR</button>
-              <button class="pg-btn" data-bench-cat="fixed">Fixed / Linear</button>
-              <button class="pg-btn" data-bench-cat="adaptation">GRAM</button>
-              <button class="pg-btn" data-bench-cat="ablation">Ablations</button>
-            </div>
           </div>
 
           <div class="fig-body">
@@ -631,7 +624,7 @@
                 <tbody id="table2Body"></tbody>
               </table>
             </div>
-            <p class="interactive-hint">Mean ± sample SD across 5 independent training seeds (except Linear†: 5 evaluation seeds of one run, using its last pre-expansion checkpoint). Budgets: ~45k PPO updates per seed, except HORIZON (Full) (~60k) and Multi-expert distillation (~135k).</p>
+            <p class="interactive-hint">Mean ± sample SD across 5 independent training seeds (except Linear†: 5 evaluation seeds of one run, using its last successful pre-expansion checkpoint). Core and w/o rollback both return their latest accepted checkpoints (Appendix Table 12). Budgets: ~45k PPO updates per seed, except HORIZON (Full) (~60k) and Multi-expert distillation (~135k).</p>
           </div>
         </div>
       </article>
@@ -658,7 +651,7 @@
       </div>
 
       <div class="config-pane active" data-cfg-pane="actor">
-<pre class="yaml-block"># Deployed Actor &amp; Privileged Critic (Strictly audited against Appendix Table 5)
+<pre class="yaml-block"># Deployed Actor &amp; Privileged Critic (Strictly audited against Appendix Table 7)
 policy_class:          "2-layer Causal Decoder-Only Transformer"
 embedding_dim:         128       # 8 attention heads (head_dim = 16)
 transformer_layers:    2
@@ -677,18 +670,18 @@ privileged_critic (PPO training only):
       </div>
 
       <div class="config-pane" data-cfg-pane="curriculum">
-<pre class="yaml-block"># HORIZON (Core) Curriculum &amp; PPO Settings (Strictly audited against Appendix Tables 4 &amp; 6)
+<pre class="yaml-block"># HORIZON (Core) Curriculum &amp; PPO Settings (Strictly audited against Appendix Tables 6 &amp; 8)
 core_expanded_groups:    [actuation, mass, disturbance, COM]
 base_held_groups:        [contact, inertia, initial_state]
 selection_mode:          focused (seed-shuffled queue; 1 candidate group per phase)
 
 phase_budget:            max 1,500 PPO updates / phase (recent 500 aggregated for L_k)
-retry_interp (α):        0.4       # f_cand = f★ + α * (f⁻ - f★)   [App. Tab. 15: α=0.2→25.98%, 0.4→33.98%, 0.6→28.08%]
+retry_interp (α):        0.4       # f_cand = f★ + α * (f⁻ - f★)   [App. Tab. 19: α=0.2→25.98%, 0.4→33.98%, 0.6→28.08%]
 feasibility_gate (L_k):  e_k ≤ 0.50  AND  ℓ_k ≥ 0.85
 retention_gate (C_k):    e_{k|★} ≤ 1.05 · e★  AND  R_{k|★} ≥ R★ - 0.05 · |R★|  (one-rollout ≤ 1,000 steps)
 rollback_on_failure:     true      # restores actor, critic, optimizer, LR, normalizers, sim/RNG snapshot; clears KV &amp; PPO buffers
 
-ppo_settings (Appendix Table 6):
+ppo_settings (Appendix Table 8):
   steps_per_env: 24   |   learning_epochs: 8   |   minibatches: 4
   learning_rate: 5e-5 (adaptive, target KL = 0.01)   |   entropy_coef: 0.01
   gamma: 0.99   |   GAE lam: 0.95   |   clip_range: 0.2   |   value_loss_coef: 1.0 (clipped)   |   max_grad_norm: 1.0</pre>

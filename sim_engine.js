@@ -1,5 +1,5 @@
-// Interactive 7-Group Control Capability (Appendix Table 10) & Accepted Range Reach (Fig. 3b)
-// + Common-Severity Evaluation Path (Appendix Table 8)
+// Interactive 7-Group Control Capability (Appendix Table 13) & Accepted Range Reach (Fig. 3b)
+// + Common-Severity Evaluation Path (Appendix Table 10)
 // 100% strictly grounded in manuscript tables & CSVs — zero estimated polygons, zero unit mixing.
 
 (function () {
@@ -19,7 +19,7 @@
       this.domainMap = {};
       DATA.domains.forEach(d => { this.domainMap[d.id] = d; });
 
-      this.view = "capability";       // "capability" (Table 10) | "reach" (Fig. 3b)
+      this.view = "capability";       // "capability" (Table 13) | "reach" (Fig. 3b)
       this.compareKey = "core_full";  // "core_full" | "gram" | "distillation" | "active_dr"
       this.severity = 0.50;
       this.hoverAxis = -1;
@@ -109,8 +109,8 @@
       if (overlayBar) overlayBar.style.display = this.view === "capability" ? "flex" : "none";
 
       if (this.view === "capability") {
-        if (sub) sub.textContent = "Appendix Table 10 isolated OOD success (%) · 4 contiguous Core axes (right) vs. 3 non-Core axes (left)";
-        if (hint) hint.innerHTML = "<strong>Interactive.</strong> Hover any axis to inspect exact mean ± SD values from Appendix Table 10. Toggle overlay baselines above, or switch to <em>Accepted Range Reach</em> to inspect Fig. 3b training coverage separately.";
+        if (sub) sub.textContent = "Appendix Table 13 isolated OOD success (%) · 4 contiguous Core axes (right) vs. 3 non-Core axes (left)";
+        if (hint) hint.innerHTML = "<strong>Interactive.</strong> Hover any axis to inspect exact mean ± SD values from Appendix Table 13. Toggle overlay baselines above, or switch to <em>Accepted Range Reach</em> to inspect Fig. 3b training coverage separately.";
         if (legend) {
           const items = [
             `<span class="legend-item"><span class="swatch" style="background:rgba(45,134,89,0.28);border:1.8px solid #2d8659;"></span> HORIZON (Core)</span>`,
@@ -156,7 +156,7 @@
           box.innerHTML = `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
               <strong style="font-size:0.9rem;color:#0f172a;">HORIZON (Core) vs. HORIZON (Full)</strong>
-              <span class="role-pill role-core">Appendix Table 10</span>
+              <span class="role-pill role-core">Appendix Table 13</span>
             </div>
             <p style="margin:0;font-size:0.81rem;color:#334155;line-height:1.5;">${core.summary}</p>
             <div class="mode-metrics-mini">
