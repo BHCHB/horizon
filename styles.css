@@ -615,9 +615,9 @@ a { color: var(--navy); }
   flex-direction: column;
   text-decoration: none;
   background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(21, 70, 110, 0.14);
+  border: 1px solid rgba(21, 70, 110, 0.13);
   border-radius: 12px;
-  padding: 16px 18px;
+  padding: 20px 22px;
   transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
 }
 
@@ -632,51 +632,19 @@ a { color: var(--navy); }
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--rc-color, var(--navy)) 18%, transparent);
 }
 
-.router-card .rc-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.router-card .rc-badge {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--rc-color, var(--navy));
-  background: color-mix(in srgb, var(--rc-color, var(--navy)) 10%, #ffffff);
-  padding: 2px 8px;
-  border-radius: 999px;
-}
-
-.router-card .rc-arrow {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  transition: color 0.14s, transform 0.14s;
-}
-
-.router-card:hover .rc-arrow {
-  color: var(--rc-color, var(--navy));
-  transform: translateX(2px);
-}
-
 .router-card .rc-title {
-  font-size: 0.94rem;
+  font-size: 0.96rem;
   font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 5px;
-  line-height: 1.32;
+  color: var(--rc-color, var(--navy));
+  margin-bottom: 8px;
+  line-height: 1.3;
 }
 
 .router-card p {
   margin: 0;
-  font-size: 0.81rem;
+  font-size: 0.83rem;
   color: var(--ink-muted);
-  line-height: 1.45;
+  line-height: 1.52;
 }
 
 .router-foot {

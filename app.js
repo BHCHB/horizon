@@ -174,16 +174,17 @@
         const pick = card.dataset.routerPick;
         cards.forEach(c => c.classList.toggle("picked", c === card));
 
-        if (pick === "erosion") {
+        if (pick === "wide") {
+          const allBtn = document.querySelector('[data-bench-cat="all"]');
+          if (allBtn) allBtn.click();
+          const row = document.querySelector('#table2Body tr[data-row-id="direct_wide"]');
+          if (row) row.click();
+        } else if (pick === "adaptive") {
           const line = document.querySelector('[data-diff-note="warn_retract"]');
           if (line) line.click();
-        } else if (pick === "gating") {
-          const gateBtn = document.querySelector('[data-t1-filter="gate"]');
-          if (gateBtn) gateBtn.click();
-        } else if (pick === "interference") {
+        } else if (pick === "all_groups") {
           const pairTab = document.querySelector('[data-comp-view="pairs"]');
           if (pairTab) pairTab.click();
-          // Highlight the strongest destructive pair (Act. + Inertia, last row in pairwiseInteractions)
           const bars = document.querySelectorAll("[data-pair-bar]");
           if (bars.length) bars[bars.length - 1].click();
         }

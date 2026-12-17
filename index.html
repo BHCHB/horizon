@@ -127,26 +127,23 @@
   <!-- ==================== DIAGNOSTIC ROUTER BAND (tune-to-learn DNA) ==================== -->
   <div class="router-band">
     <div class="container">
-      <div class="router-eyebrow">Before digging into the curriculum mechanics —</div>
-      <h2 class="router-heading">Which failure mode breaks physical-domain expansion first?</h2>
+      <div class="router-eyebrow">Before we dig deeper into physical-domain randomization —</div>
+      <h2 class="router-heading">How do you design your domain randomization?</h2>
       <div class="router-cards">
-        <a class="router-card" href="#method" data-router-pick="erosion" style="--rc-color:#b83b35;">
-          <div class="rc-top"><span class="rc-badge">Hypothesis A</span><span class="rc-arrow">Inspect mechanism →</span></div>
-          <div class="rc-title">Retracting ranges without rolling back the policy</div>
-          <p>Corrupted updates from failed phases remain inside the learner.</p>
+        <a class="router-card" href="#f4" data-router-pick="wide" style="--rc-color:#7c5295;">
+          <div class="rc-title">Randomize Wide from Day One</div>
+          <p>I set wide physical ranges from the start and let RL adapt across the whole space.</p>
         </a>
-        <a class="router-card" href="#f1" data-router-pick="gating" style="--rc-color:#15466e;">
-          <div class="rc-top"><span class="rc-badge">Hypothesis B</span><span class="rc-arrow">See ablation evidence →</span></div>
-          <div class="rc-title">Checking only feasibility or only retention</div>
-          <p>A one-sided gate either forgets past domains or accepts unmastered ones.</p>
+        <a class="router-card" href="#method" data-router-pick="adaptive" style="--rc-color:#15466e;">
+          <div class="rc-title">Expand &amp; Back Off on Failure</div>
+          <p>I widen ranges as performance improves, and shrink them back on failure.</p>
         </a>
-        <a class="router-card" href="#f3" data-router-pick="interference" style="--rc-color:#2d8659;">
-          <div class="rc-top"><span class="rc-badge">Hypothesis C</span><span class="rc-arrow">Explore interactions →</span></div>
-          <div class="rc-title">Expanding all seven physical groups together</div>
-          <p>Broader diversity can trigger negative cross-domain interference.</p>
+        <a class="router-card" href="#f3" data-router-pick="all_groups" style="--rc-color:#2d8659;">
+          <div class="rc-title">Randomize Everything at Once</div>
+          <p>I randomize every physical property at once to maximize coverage.</p>
         </a>
       </div>
-      <div class="router-foot">Pick your intuition to jump directly to its mechanism and empirical evidence — or scroll straight through.</div>
+      <div class="router-foot">Pick one to jump to the most relevant section — or just scroll through everything.</div>
     </div>
   </div>
 
