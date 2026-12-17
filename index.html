@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HORIZON: Recoverable Physical-Domain Expansion for Policy Generalization</title>
+  <meta name="description" content="HORIZON treats physical-domain expansion in on-policy RL as a coupled update of the training distribution and learning state, with dual recoverability gating, full state restoration, and domain composition analysis." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ==================== HERO (sharing-corrections × tune-to-learn) ==================== -->
+  <header class="hero" id="top">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-kicker">An Empirical &amp; Mechanistic Study in On-Policy Motor Control</div>
+
+        <h1 class="hero-title">HORIZON</h1>
+        <p class="hero-subtitle">Recoverable Physical-Domain Expansion for Policy Generalization</p>
+
+        <div class="authors-list">
+          <span>Chenhao Bai<sup>1</sup></span>
+          <span>Liqin Lu<sup>2</sup></span>
+          <span>Kaijun Wang<sup>1</sup></span>
+          <span>Hui Chen<sup>1</sup></span>
+          <span>Jin-Chuan Shi<sup>1</sup></span>
+          <span>Yuyang Liu<sup>1</sup></span>
+          <span>Hao Chen<sup>1,*</sup></span>
+          <span>Chunhua Shen<sup>1,*</sup></span>
+        </div>
+
+        <div class="affiliations">
+          <span><sup>1</sup>Zhejiang University, State Key Lab of CAD &amp; CG</span>
+          <span><sup>2</sup>Zhejiang University of Technology</span>
+          <span><sup>*</sup>Corresponding authors</span>
+        </div>
+
+        <div class="inst-logos" aria-label="Institutions">
+          <img src="assets/logos/zhejiang-university.svg" alt="Zhejiang University" />
+          <img src="assets/logos/zjut.png" alt="Zhejiang University of Technology" />
+        </div>
+
+        <div class="hero-actions">
+          <a class="pill-btn primary" href="https://arxiv.org/abs/2606.05143" target="_blank" rel="noopener">📄 Paper (arXiv)</a>
+          <a class="pill-btn" href="#simulator">⚙ Interactive Simulator</a>
+          <a class="pill-btn" href="#f1">🔬 Empirical Findings</a>
+          <a class="pill-btn" href="#hardware">▶ Hardware &amp; Video</a>
+          <a class="pill-btn" href="#bibtex">&lt;/&gt; BibTeX</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== STICKY SUB-TOC WITH F1–F4 PILLS ==================== -->
+  <nav class="sub-toc" aria-label="Article navigation">
+    <div class="sub-toc-inner">
+      <a class="toc-link" href="#abstract">Abstract</a>
+      <a class="toc-link" href="#geometry">Domain Space</a>
+      <a class="toc-link" href="#method">Method &amp; Diff</a>
+      <a class="toc-link" href="#simulator">Live Simulator</a>
+      <span class="toc-findings-group" aria-label="Empirical findings">
+        <a class="toc-link" href="#f1" style="padding-right:4px;">Findings</a>
+        <a class="toc-f-pill" href="#f1" title="F1: Dual Gates & State Restoration">F1</a>
+        <a class="toc-f-pill" href="#f2" title="F2: Expansion Trajectories & Controller Reach">F2</a>
+        <a class="toc-f-pill" href="#f3" title="F3: Pairwise Interactions & Core vs Full">F3</a>
+        <a class="toc-f-pill" href="#f4" title="F4: Method Benchmarks & Trade-offs">F4</a>
+      </span>
+      <a class="toc-link" href="#protocol">Protocol</a>
+      <a class="toc-link" href="#hardware">Hardware</a>
+      <a class="toc-link" href="#bibtex">BibTeX</a>
+    </div>
+    <div class="scroll-progress" id="scrollProgress"></div>
+  </nav>
+
+  <!-- ==================== ABSTRACT & KEY FINDINGS ==================== -->
+  <section class="sec" id="abstract">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-num">00</span>
+        <h2 class="sec-title">Abstract &amp; What This Study Finds</h2>
+      </div>
+
+      <p class="editorial-lead">
+        In on-policy reinforcement learning, expanding physical randomization changes <strong>both the control problem and the trajectories that drive learning</strong>. Retracting a failed expansion changes what the policy sees next, yet <strong>cannot undo learner updates that already eroded acquired behavior</strong>. We introduce <strong>HORIZON</strong>, a recoverable curriculum that treats physical-domain expansion as a <strong>coupled update of the training distribution and learning state</strong>—committing only when candidate feasibility ($L_k$) and accepted-range retention ($C_k$) jointly hold, and otherwise restoring both ranges and full learner state while keeping the failed boundary for $\alpha$-refinement. We further show that <strong>broader physical diversity need not improve joint generalization</strong>: a focused four-group <em>Core</em> beats full seven-group expansion on 57/91 joint OOD combinations and by +8.7 pp on seven-group OOD-all.
+      </p>
+
+      <!-- Executive 4-Card Jump Grid -->
+      <div class="summary-grid">
+        <a class="summary-card" href="#f1">
+          <div class="sc-top"><span class="sc-tag">FINDING F1</span><span class="mono" style="font-size:0.72rem;color:var(--emerald);">Table 1</span></div>
+          <div class="sc-metric">+10.5 pp</div>
+          <div class="sc-title">Rollback prevents silent learner erosion</div>
+          <div class="sc-desc">36.8% vs. 26.3% OOD-all w/o rollback; Base tracking error cut in half (0.106 vs. 0.215).</div>
+        </a>
+
+        <a class="summary-card" href="#f2">
+          <div class="sc-top"><span class="sc-tag">FINDING F2</span><span class="mono" style="font-size:0.72rem;color:var(--navy);">Figure 3</span></div>
+          <div class="sc-metric">+41 pp</div>
+          <div class="sc-title">History architecture drives reachable range</div>
+          <div class="sc-desc">Failed proposals refine and resume; cached Transformer exceeds MLP by +16/+41/+28 pp on Act/Dist/COM.</div>
+        </a>
+
+        <a class="summary-card" href="#f3">
+          <div class="sc-top"><span class="sc-tag">FINDING F3</span><span class="mono" style="font-size:0.72rem;color:var(--plum);">Figure 4</span></div>
+          <div class="sc-metric">57 / 91</div>
+          <div class="sc-title">4-group Core beats 7-group Full jointly</div>
+          <div class="sc-desc">Advantage widens with shift dimensionality: +0.88 (3D) → +3.84 (4D) → +6.75 (5D) → +8.7 pp (7D).</div>
+        </a>
+
+        <a class="summary-card" href="#f4">
+          <div class="sc-top"><span class="sc-tag">FINDING F4</span><span class="mono" style="font-size:0.72rem;color:var(--amber);">Table 2</span></div>
+          <div class="sc-metric">36.8%</div>
+          <div class="sc-title">Dominates strongest joint OOD shift</div>
+          <div class="sc-desc">+17.0 pp over OpenAI ADR (19.8%) and +14.1 pp over GRAM (22.7%), transferring 49/60 on Go2.</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== DIAGNOSTIC ROUTER BAND (tune-to-learn DNA) ==================== -->
+  <div class="router-band">
+    <div class="container">
+      <div class="router-eyebrow">Before digging into the curriculum mechanics —</div>
+      <h2 class="router-heading">Which failure mode breaks physical-domain expansion first?</h2>
+      <div class="router-cards">
+        <a class="router-card" href="#simulator" style="--rc-color:#b83b35;">
+          <div class="rc-title">Learner Erosion After Rejection</div>
+          <p>Even when a curriculum retracts a failed range (as in ADR/DORAEMON), gradient updates accumulated during failure persist inside the actor, critic, and normalizers.</p>
+        </a>
+        <a class="router-card" href="#f1" style="--rc-color:#15466e;">
+          <div class="rc-title">One-Sided Gating ($L_k$ vs. $C_k$)</div>
+          <p>Checking only candidate feasibility allows forgetting on accepted domains (−9.37 pp Base); checking only retention lets unmastered ranges accumulate (−19.27 pp).</p>
+        </a>
+        <a class="router-card" href="#f3" style="--rc-color:#2d8659;">
+          <div class="rc-title">Partner-Dependent Interference</div>
+          <p>Randomizing all 7 groups simultaneously introduces destructive interactions (e.g., Actuation + Inertia: −24.02 pp) that weaken joint generalization.</p>
+        </a>
+      </div>
+      <div class="router-foot">Pick any failure mode to jump directly to its interactive analysis — or scroll straight through.</div>
+    </div>
+  </div>
+
+  <!-- ==================== 01 · INTERACTIVE 7D DOMAIN SPACE (FIG 1) ==================== -->
+  <section class="sec" id="geometry">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-num">01</span>
+        <h2 class="sec-title">Accepted Training Ranges vs. True Control Capability</h2>
+      </div>
+
+      <p class="editorial-lead">
+        Training over wider physical intervals does not automatically produce stronger closed-loop control. Switch between policies below to compare the <strong>accepted training domain</strong> against the <strong>evaluated control capability envelope</strong>, and sweep the shared evaluation severity $s \in [0, 1]$ to inspect the exact interpolated physical bounds across all seven groups.
+      </p>
+
+      <div class="fig-frame">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Interactive 7-Group Projection &amp; Common-Severity Sweep</div>
+            <div class="fig-sub">Accepted reach (Fig. 3b) ≤ isolated capability (Appendix Table 10) · Rejected proposals lie strictly outside capability</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            <div class="pill-group" role="tablist" aria-label="Policy mode">
+              <button class="pg-btn active" data-radar-mode="horizon_core">HORIZON (Core)</button>
+              <button class="pg-btn" data-radar-mode="horizon_full">HORIZON (Full)</button>
+              <button class="pg-btn" data-radar-mode="no_rollback">w/o Rollback</button>
+              <button class="pg-btn" data-radar-mode="direct_wide">Direct-Wide</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fig-body">
+          <div class="radar-grid">
+            <div>
+              <div class="canvas-box">
+                <canvas id="radarCanvas"></canvas>
+                <div class="legend-strip">
+                  <span class="legend-item"><span class="swatch" style="background:rgba(21,70,110,0.32);border:1.5px solid #15466e;"></span> Accepted domain</span>
+                  <span class="legend-item"><span class="swatch" style="background:rgba(45,134,89,0.26);border:1.5px solid #2d8659;"></span> Capability region</span>
+                  <span class="legend-item"><span style="display:inline-block;width:14px;border-top:2px dashed #c4841d;"></span> Eval sweep $s$</span>
+                  <span class="legend-item"><span class="swatch" style="background:#2d8659;border-radius:50%;"></span> Success</span>
+                  <span class="legend-item"><span style="color:#6e4b8a;font-weight:700;">✕</span> Forgetting</span>
+                  <span class="legend-item"><span style="color:#b83b35;font-weight:700;">✕</span> Failed</span>
+                </div>
+              </div>
+              <p class="interactive-hint"><strong>Interactive.</strong> Toggle policies above and drag $s$ to inspect Base ($s=0$) through full 7-group OOD-all ($s=1$).</p>
+            </div>
+
+            <div>
+              <div class="mode-meta" id="radarModeSummary"></div>
+
+              <div class="severity-box">
+                <div class="slider-top" style="margin-bottom:6px;">
+                  <span style="font-weight:600;color:var(--ink);">Common-Severity Path $s \in [0, 1]$</span>
+                  <span class="slider-val" id="severityVal">s = 0.50</span>
+                </div>
+                <input id="severitySlider" type="range" min="0" max="1" step="0.01" value="0.50" />
+                <div class="severity-stops">
+                  <button class="stop-pill" data-severity-stop="0.00">Base 0.00</button>
+                  <button class="stop-pill" data-severity-stop="0.25">0.25</button>
+                  <button class="stop-pill active" data-severity-stop="0.50">0.50</button>
+                  <button class="stop-pill" data-severity-stop="0.75">0.75</button>
+                  <button class="stop-pill" data-severity-stop="1.00">OOD 1.00</button>
+                </div>
+              </div>
+
+              <div style="border:1px solid var(--border-subtle);border-radius:8px;overflow:hidden;">
+                <table class="param-table">
+                  <thead>
+                    <tr><th>Group</th><th>Role</th><th>Parameter</th><th>Interval at $s$</th></tr>
+                  </thead>
+                  <tbody id="severityParamBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 02 · METHOD & PSEUDOCODE DIFF (sgs-rl DNA) ==================== -->
+  <section class="sec" id="method">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-num">02</span>
+        <h2 class="sec-title">Coupled Distribution-and-State Expansion (HORIZON)</h2>
+      </div>
+
+      <p class="editorial-lead">
+        Standard adaptive randomization updates only the environment distribution when a performance constraint fails. HORIZON introduces three coupled primitives: <strong>checkpointed learner state</strong>, a <strong>dual recoverability gate ($S_k = L_k \cdot C_k$)</strong>, and <strong>full-state restoration with $\alpha$-bracketed boundary refinement</strong>.
+      </p>
+
+      <!-- Side-by-Side Pseudocode Diff (inspired by sgs-rl.github.io) -->
+      <div class="diff-legend">
+        <strong>Algorithm Comparison (click highlighted lines to inspect rationale):</strong>
+        <span class="diff-pill" style="background:#ecf7f1;color:#14432a;">+ added in HORIZON</span>
+        <span class="diff-pill" style="background:#eef4fa;color:#103252;">~ coupled state update</span>
+        <span class="diff-pill" style="background:#fdf0ef;color:#7c221d;">! unrecovered learner drift</span>
+      </div>
+
+      <div class="diff-grid">
+        <div class="code-card">
+          <div class="code-head">
+            <span>Standard Adaptive DR (Range Retraction)</span>
+            <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">ADR / DORAEMON / w/o rollback</span>
+          </div>
+          <div class="code-body">
+            <div class="code-line"><span class="ln">1</span><span>init policy θ, ranges D ← D_base</span></div>
+            <div class="code-line"><span class="ln">2</span><span>for phase k = 1, 2, … do</span></div>
+            <div class="code-line"><span class="ln">3</span><span>  propose wider candidate range D_cand</span></div>
+            <div class="code-line"><span class="ln">4</span><span>  θ ← PPO_train(θ, D_cand, iters ≤ 1500)</span></div>
+            <div class="code-line"><span class="ln">5</span><span>  check boundary performance / success</span></div>
+            <div class="code-line"><span class="ln">6</span><span>  if criterion passes:</span></div>
+            <div class="code-line"><span class="ln">7</span><span>    D★ ← D_cand</span></div>
+            <div class="code-line"><span class="ln">8</span><span>  else:</span></div>
+            <div class="code-line diff-warn" data-diff-note="warn_retract"><span class="ln">9</span><span>    retract range D ← D★  # θ stays corrupted!</span></div>
+            <div class="code-line diff-warn" data-diff-note="warn_norm"><span class="ln">10</span><span>    # optimizer, LR &amp; normalizers keep failed updates</span></div>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-head">
+            <span style="color:var(--navy);">HORIZON (Recoverable Physical-Domain Expansion)</span>
+            <span class="mono" style="font-size:0.7rem;color:var(--emerald);">Coupled (D, θ) Update</span>
+          </div>
+          <div class="code-body">
+            <div class="code-line diff-add" data-diff-note="add_ckpt"><span class="ln">1</span><span>train Base → save ckpt (θ★, opt★, norm★, D★, e★, R★)</span></div>
+            <div class="code-line"><span class="ln">2</span><span>for phase k = 1, 2, … do  # focused group g_k</span></div>
+            <div class="code-line diff-chg" data-diff-note="chg_prop"><span class="ln">3</span><span>  f_cand ← f★ + α(f⁻−f★) if f⁻ else Γ(f★, b; ρ_grow)</span></div>
+            <div class="code-line"><span class="ln">4</span><span>  θ ← PPO_train(θ, D_cand, iters ≤ 1500)</span></div>
+            <div class="code-line diff-add" data-diff-note="add_lk"><span class="ln">5</span><span>  L_k ← (e_k ≤ 0.5) ∧ (ℓ_k ≥ 0.85)  # 500-iter window</span></div>
+            <div class="code-line diff-add" data-diff-note="add_ck"><span class="ln">6</span><span>  C_k ← (e_k|★ ≤ 1.05 e★) ∧ (R_k|★ ≥ R★−0.05|R★|)</span></div>
+            <div class="code-line diff-chg" data-diff-note="chg_commit"><span class="ln">7</span><span>  if S_k = L_k · C_k == 1:  commit (θ★, opt★, norm★, D★)</span></div>
+            <div class="code-line"><span class="ln">8</span><span>  else:</span></div>
+            <div class="code-line diff-add" data-diff-note="add_restore"><span class="ln">9</span><span>    restore (θ★, opt★, norm★, D★); clear KV &amp; PPO buffers</span></div>
+            <div class="code-line diff-add" data-diff-note="add_bracket"><span class="ln">10</span><span>    record failed boundary f⁻ ← f_cand for α-retry</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="diff-callout" id="diffCallout">
+        <strong>Line 9–10 (Core Mechanism):</strong> Restoring actor, critic, optimizer, learning rate, and observation normalizers ensures failed on-policy rollouts never become the starting point for subsequent training, while preserving $f_k^-$ turns failure into geometric information for bracketed refinement.
+      </div>
+
+      <!-- 3 Equations -->
+      <div class="formula-grid">
+        <div class="formula-box">
+          <div class="fk">Proposal · Coarse Expansion</div>
+          <h3>Geometric Frontier Growth</h3>
+          <div class="formula-math">$$f_{\text{cand}} = \Gamma(f_k^\star, b; \rho_{\text{grow}}) = b - \frac{b - f_k^\star}{\rho_{\text{grow}}}$$</div>
+          <p>Advances accepted boundary $f_k^\star$ toward search limit $b$ ($\rho_{\text{grow}} > 1$) whenever no failure bracket exists yet.</p>
+        </div>
+        <div class="formula-box">
+          <div class="fk">Equation (1) · Joint Gate</div>
+          <h3>Feasibility $\wedge$ Retention</h3>
+          <div class="formula-math">$$\begin{aligned}L_k:\;& e_k \le \eta_e,\;\; \ell_k \ge \eta_\ell \\ C_k:\;& e_{k|\star} \le (1+\delta_e)e^\star,\;\; R_{k|\star} \ge R^\star-\delta_R|R^\star|\end{aligned}$$</div>
+          <p>Requires both candidate-window mastery ($\eta_e=0.5, \eta_\ell=0.85$) and one-rollout retention ($\delta_e=\delta_R=0.05$).</p>
+        </div>
+        <div class="formula-box">
+          <div class="fk">Equation (2) · Refinement</div>
+          <h3>Bracketed $\alpha$-Retry</h3>
+          <div class="formula-math">$$f_{\text{cand}} = f_k^\star + \alpha\bigl(f_k^- - f_k^\star\bigr), \qquad \alpha = 0.4$$</div>
+          <p>After learning-state restoration, the retained failed boundary $f_k^-$ brackets a finer retry proposal within $[f_k^\star, f_k^-]$.</p>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE STEP-BY-STEP ANIMATED FIGURE 2 (from build_readable_architecture.py) -->
+      <div class="fig-frame" style="margin-top:20px;">
+        <div class="fig-head">
+          <div>
+            <div class="fig-title">Animated Figure 2 · Step-by-Step Checkpointed Expansion &amp; Cached Transformer Loop</div>
+            <div class="fig-sub">Vector reproduction from original manuscript source · Auto-cycles Pass (Save) &amp; Fail (Restore + α-Retry)</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <button class="pill-btn sm primary" id="fig2PlayBtn">⏸ Pause</button>
+            <div class="pill-group" role="tablist" aria-label="Figure 2 path branch">
+              <button class="pg-btn active" data-fig2-branch="fail">× Fail → Restore</button>
+              <button class="pg-btn" data-fig2-branch="pass">✓ Pass → Save</button>
+            </div>
+            <div class="pill-group" role="tablist" aria-label="Figure 2 stages">
+              <button class="pg-btn" data-fig2-step="1">1</button>
+              <button class="pg-btn" data-fig2-step="2">2</button>
+              <button class="pg-btn" data-fig2-step="3">3</button>
+              <button class="pg-btn" data-fig2-step="4">4</button>
+              <button class="pg-btn" data-fig2-step="5">5</button>
+              <button class="pg-btn active" data-fig2-step="6">All</button>
+            </div>
+            <button class="pill-btn sm" data-lightbox-src="assets/figures/fig2_pipeline.png" data-lightbox-cap="Figure 2 (Static Manuscript PDF): Checkpointed expansion with a cached decoder-only actor and privileged PPO critic.">🔍 Static Fig. 2</button>
+          </div>
+        </div>
+        <div class="fig-body">
+          <div id="animFig2Wrap" style="background:#ffffff;border:1px solid var(--border-subtle);border-radius:8px;padding:10px;"></div>
+          <div class="fig2-caption-bar" id="fig2StageCaption"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 03 · LIVE RECOVERABILITY SIMULATOR ==================== -->
+  <section class="sec" id="simulator">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-num">03</span>
+        <h2 class="sec-title">Interactive Recoverability &amp; Rollback Simulator</h2>
+      </div>
+
+      <p class="editorial-lead">
+        Run HORIZON's coupled curriculum loop directly in your browser. Compare <strong>HORIZON (full learning-state rollback)</strong> side-by-side against <strong>w/o Rollback (range-only retraction)</strong>, or isolate single-gate ablations ($L_k$-only, $C_k$-only). Adjust $\rho_{\text{grow}}$, $\alpha$, and gate thresholds in real time—or click <strong>Inject P1 Collapse</strong> to watch how state restoration recovers from an abrupt failure shock.
+      </p>
+
+      <div class="fig-frame">
+        <div class="fig-head">
+          <div class="pill-group" role="tablist" aria-label="Simulator curriculum strategy">
+            <button class="pg-btn active" data-sim-mode="compare">Split: HORIZON vs Range-Only</button>
+            <button class="pg-btn" data-sim-mode="horizon">HORIZON</button>
+            <button class="pg-btn" data-sim-mode="no_rollback">w/o Rollback</button>
+            <button class="pg-btn" data-sim-mode="lk_only">L<sub>k</sub>-Only</button>
+            <button class="pg-btn" data-sim-mode="ck_only">C<sub>k</sub>-Only</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="pill-btn sm primary" id="simPlayBtn">⏸ Pause</button>
+            <button class="pill-btn sm" id="simStepBtn">⏭ Step Phase</button>
+            <button class="pill-btn sm" id="simShockBtn" style="border-color:var(--terracotta);color:var(--terracotta);">⚡ Inject P1 Collapse</button>
+            <button class="pill-btn sm" id="simResetBtn">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-item">
+            <div class="slider-top"><span>Growth factor $\rho_{\text{grow}}$</span><span class="slider-val" id="valRho">1.50</span></div>
+            <input id="sliderRho" type="range" min="1.20" max="2.40" step="0.05" value="1.50" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-top"><span>Retry bracket $\alpha$ (Eq. 2)</span><span class="slider-val" id="valAlpha">0.40</span></div>
+            <input id="sliderAlpha" type="range" min="0.15" max="0.75" step="0.05" value="0.40" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-top"><span>Candidate tracking $\eta_e$</span><span class="slider-val" id="valEtaE">0.50</span></div>
+            <input id="sliderEtaE" type="range" min="0.30" max="0.75" step="0.05" value="0.50" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-top"><span>Retention tol. $\delta_e, \delta_R$</span><span class="slider-val" id="valDelta">5%</span></div>
+            <input id="sliderDelta" type="range" min="0.02" max="0.20" step="0.01" value="0.05" />
+          </div>
+        </div>
+
+        <div class="fig-body">
+          <div class="sim-panels-grid">
+            <div class="sim-subpanel">
+              <div class="sim-subhead">
+                <span>Physical Boundary Frontier &amp; $\alpha$-Bracket</span>
+                <span class="mono" style="font-size:0.7rem;color:var(--ink-muted);">Base (0) → Limit b (1)</span>
+              </div>
+              <canvas id="simFrontierCanvas"></canvas>
+            </div>
+
+            <div class="sim-subpanel">
+              <div class="sim-subhead">
+                <span>Coupled Learner State Trajectory ($\theta$-Space)</span>
+                <span class="mono" style="font-size:0.7rem;color:var(--amber);">Dashed arc = Restore θ★</span>
+              </div>
+              <canvas id="simStateCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="sim-telemetry-bar">
+            <div class="tele-cell">
+              <div class="tk">Accepted Reach $f^\star$</div>
+              <div class="tv" id="teleReach">10%</div>
+              <div class="ts" id="teleReachSub">Running…</div>
+            </div>
+            <div class="tele-cell">
+              <div class="tk">Est. Base Error</div>
+              <div class="tv" id="teleBaseErr">0.105</div>
+              <div class="ts" id="teleBaseErrSub">ref e★ = 0.105</div>
+            </div>
+            <div class="tele-cell">
+              <div class="tk">Feasibility $L_k$</div>
+              <div class="tv" id="teleLk">—</div>
+              <div class="ts" id="teleLkSub">η<sub>e</sub> ≤ 0.50, η<sub>ℓ</sub> ≥ 0.85</div>
+            </div>
+            <div class="tele-cell">
+              <div class="tk">Retention $C_k$</div>
+              <div class="tv" id="teleCk">—</div>
+              <div class="ts" id="teleCkSub">±5% local tolerance</div>
+            </div>
+            <div class="tele-cell">
+              <div class="tk">Joint Gate $S_k$</div>
+              <div class="tv" id="teleVerdict">—</div>
+              <div class="ts" id="teleVerdictSub">Rollbacks: 0</div>
+            </div>
+          </div>
+
+          <div class="sim-log" id="simEventLog"></div>
+
+          <p class="interactive-hint"><strong>Interactive mechanistic simulation.</strong> Observe how range-only retraction leaves $\theta$ trapped in the upper forgetting basin after a harsh proposal, whereas HORIZON's dashed rewind snaps $\theta \to \theta^\star$ and converts the failed boundary $f^-$ into a clean $\alpha$-retry.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 04 · EMPIRICAL FINDINGS F1–F4 ==================== -->
+  <section class="sec" id="findings">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-num">04</span>
+        <h2 class="sec-title">Empirical Findings &amp; Mechanistic Evidence</h2>
+      </div>
+
+      <!-- ---------- FINDING F1 ---------- -->
+      <article class="finding-block" id="f1">
+        <div class="finding-head">
+          <span class="f-badge">F1</span>
+          <h3 class="finding-title">Training-time recoverability requires both gates ($L_k \wedge C_k$) and full learning-state restoration</h3>
+        </div>
+        <p class="editorial-lead">
+          Controlled matched ablations isolate all three ingredients of HORIZON. Removing $C_k$ lets candidate-feasible proposals erode Base control (<strong>−9.37 pp</strong>); removing $L_k$ causes the $C_k$-only branch to deteriorate further by the budget endpoint (<strong>−19.27 pp</strong>); and restoring the learner state beats range-only retraction both after abrupt collapse (<strong>P1: +7.60 pp</strong>) and after non-collapsing failure (<strong>P2: +5.21 pp</strong>).
+        </p>
+
+        <div class="fig-frame">
+          <div class="fig-head">
+            <div>
+              <div class="fig-title">Table 1 · Matched Component Isolation &amp; Restoration Continuations (%)</div>
+              <div class="fig-sub">Matched continuation ranges &amp; PPO update budgets isolate each component</div>
+            </div>
+            <div class="pill-group">
+              <button class="pg-btn active" data-t1-filter="all">All (5)</button>
+              <button class="pg-btn" data-t1-filter="gate">Gates (L<sub>k</sub>, C<sub>k</sub>)</button>
+              <button class="pg-btn" data-t1-filter="restoration">State Restoration</button>
+            </div>
+          </div>
+          <div class="fig-body">
+            <div class="ablation-list" id="table1Container"></div>
+
+            <div class="interaction-callout" style="margin-top:14px;">
+              <strong>Extended Failure Evidence (P3–P6):</strong> Across four additional actuation parent trajectories, restoring the learning state improves endpoint CS-AUC in 3 of 4 cases with a mean paired gain of <strong class="mono">+2.13 ± 1.86 pp</strong> (complete 6-event set includes <span class="mono">−0.38 pp</span> on P5).
+            </div>
+
+            <details class="values-disclosure">
+              <summary>Values as a table (Paper Table 1 + Appendix Tables 11, 13 &amp; 14)</summary>
+              <table class="values-table">
+                <thead><tr><th>Component / Failure Case</th><th>Evaluation</th><th>With / Restore</th><th>Without / Range-only</th><th>Delta</th></tr></thead>
+                <tbody>
+                  <tr><td>$C_k$ retention</td><td>Base success (%)</td><td class="mono"><strong>96.93 ± 1.23</strong></td><td class="mono">87.56 ± 1.91</td><td class="mono" style="color:var(--emerald);">+9.37 pp</td></tr>
+                  <tr><td>$L_k$ feasibility</td><td>Four-group success, latest accepted (%)</td><td class="mono"><strong>77.11 ± 0.79</strong></td><td class="mono">63.09 ± 1.95</td><td class="mono" style="color:var(--emerald);">+14.02 pp</td></tr>
+                  <tr><td>$L_k$ feasibility</td><td>Four-group success, budget endpoint (%)</td><td class="mono"><strong>77.38 ± 1.11</strong></td><td class="mono">58.11 ± 1.76</td><td class="mono" style="color:var(--emerald);">+19.27 pp</td></tr>
+                  <tr><td>Actuation P1 (collapse)</td><td>Immediate / Endpoint Base (%)</td><td class="mono"><strong>98.11 / 97.95 ± 0.40</strong></td><td class="mono">2.87 / 86.70 ± 1.01</td><td class="mono" style="color:var(--emerald);">+11.25 pp end</td></tr>
+                  <tr><td>Actuation P1 (collapse)</td><td>Immediate / Endpoint CS-AUC (%)</td><td class="mono"><strong>75.68 / 70.62 ± 0.40</strong></td><td class="mono">1.05 / 63.02 ± 0.93</td><td class="mono" style="color:var(--emerald);">+7.60 pp end</td></tr>
+                  <tr><td>Disturbance P2 (no collapse)</td><td>Immediate / Endpoint Base (%)</td><td class="mono"><strong>98.77 / 97.85 ± 0.48</strong></td><td class="mono">92.72 / 88.57 ± 0.93</td><td class="mono" style="color:var(--emerald);">+9.28 pp end</td></tr>
+                  <tr><td>Disturbance P2 (no collapse)</td><td>Immediate / Endpoint CS-AUC (%)</td><td class="mono"><strong>84.68 / 80.62 ± 0.37</strong></td><td class="mono">81.31 / 75.41 ± 0.69</td><td class="mono" style="color:var(--emerald);">+5.21 pp end</td></tr>
+                  <tr><td>Actuation P3 / P4 / P5 / P6</td><td>Endpoint CS-AUC (%)</td><td class="mono"><strong>76.64 / 80.59 / 72.47 / 79.70</strong></td><td class="mono">74.68 / 77.60 / 72.85 / 75.76</td><td class="mono" style="color:var(--emerald);">+2.13 ± 1.86 pp</td></tr>
+                  <tr><td>All 6 parent events ($n=6$)</td><td>Mean Restore − Range-only (App. Tab. 14)</td><td class="mono" colspan="2">ΔBase: <strong>+4.30 ± 4.86</strong> · ΔCS-AUC: <strong>+3.55 ± 2.74</strong></td><td class="mono" style="color:var(--emerald);">ΔSev-1: +5.90 ± 4.19</td></tr>
+                </tbody>
+              </table>
+              <div style="margin-top:10px;font-size:0.78rem;color:var(--ink-muted);">
+                <strong>Phase Predictive Diagnostic (Appendix Table 11, 1,503 phases across 65 runs):</strong> Phases passing $L_k = C_k = 1$ ($n=656$) advance frontier in <strong>85.8%</strong> of subsequent 3-phase windows ($+0.0635$), vs. <strong>55.6%</strong> ($+0.0285$) for $L_k=1, C_k=0$ ($n=414$) and <strong>16.2%</strong> ($+0.0100$) for low-length phases ($n=433$).
+              </div>
+            </details>
+          </div>
+        </div>
+      </article>
+
+      <!-- ---------- FINDING F2: REAL-DATA ANIMATED FIGURE 3a + 3b ---------- -->
+      <article class="finding-block" id="f2">
+        <div class="finding-head">
+          <span class="f-badge">F2</span>
+          <h3 class="finding-title">Failed proposals do not terminate expansion, and controller architecture governs reachable range</h3>
+        </div>
+        <p class="editorial-lead">
+          Watch the actual <strong>60,000-iteration, 55-phase training trajectory</strong> from Figure 3 replay below: each colored ribbon alternates exploration across the 7 physical groups—<strong>widening during candidate probing</strong>, locking in on <strong>accepted commits (<span style="color:var(--emerald);font-weight:700;">★</span>, 36 phases)</strong>, or <strong>retracting on failure rollback (<span style="color:var(--terracotta);font-weight:700;">✕</span>, 19 phases)</strong> before revisiting and breaking through later. On Actuation, Disturbance, and COM, Transformer range reach grows from <strong>4.1%, 4.0%, 3.0%</strong> (Base) to <strong>46.3%, 54.7%, 42.8%</strong>—exceeding MLP by <strong>+16, +41, and +28 pp</strong>.
+        </p>
+
+        <div class="fig-frame">
+          <div class="fig-head">
+            <div>
+              <div class="fig-title">Animated Figure 3 · Alternating Ribbon Exploration, Rollback Retraction &amp; Live Range Reach</div>
+              <div class="fig-sub">Real 55-phase CSV data (2k → 60k PPO iters) · Click any group row to solo-highlight its trajectory</div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+              <button class="pill-btn sm primary" id="fig3PlayBtn">⏸ Pause</button>
+              <button class="pill-btn sm" id="fig3NextEventBtn">⏭ Next ★/✕</button>
+              <div class="pill-group" aria-label="Playback speed">
+                <button class="pg-btn" data-fig3-speed="0.5">0.5×</button>
+                <button class="pg-btn active" data-fig3-speed="1">1×</button>
+                <button class="pg-btn" data-fig3-speed="2">2×</button>
+              </div>
+              <button class="pill-btn sm" data-lightbox-src="assets/figures/fig3_expansion.png" data-lightbox-cap="Figure 3 (Static Manuscript PDF): (a) Attempted ranges for all seven groups in a single joint transformer curriculum run. (b) Group-wise range reach for Base, MLP, and transformer.">🔍 Static Fig. 3</button>
+            </div>
+          </div>
+
+          <div class="fig3-scrubber-bar">
+            <span class="mono" style="font-size:0.74rem;font-weight:600;color:var(--ink-2);white-space:nowrap;">Timeline Scrubber:</span>
+            <input id="fig3Scrubber" type="range" min="2001" max="60000" step="100" value="2001" style="flex:1;min-width:180px;" />
+            <span class="slider-val" id="fig3IterVal">2.0k / 60.0k iters</span>
+          </div>
+
+          <div class="fig-body">
+            <div class="canvas-box">
+              <canvas id="fig3AnimCanvas"></canvas>
+              <div class="legend-strip">
+                <span class="legend-item"><span style="color:#2d8659;font-weight:800;">★</span> Accepted commit (band expands)</span>
+                <span class="legend-item"><span style="color:#b83b35;font-weight:800;">✕</span> Failed probe (rollback &amp; retract)</span>
+                <span class="legend-item"><span class="swatch" style="background:#cbd5e1;border:1.5px solid #475569;"></span> Base</span>
+                <span class="legend-item"><span class="swatch" style="background:#64748b;border-radius:50%;"></span> MLP</span>
+                <span class="legend-item"><span class="swatch" style="background:#15466e;border-radius:50%;"></span> Transformer (live)</span>
+                <span class="legend-item" style="margin-left:auto;color:var(--ink-muted);"><em>Range reach ≠ control success</em></span>
+              </div>
+            </div>
+
+            <div class="fig3-status-bar" id="fig3PhaseStatus"></div>
+
+            <details class="values-disclosure">
+              <summary>Values as a table (Fig. 3b: Base vs. MLP vs. Transformer Range Reach, aligned with main text)</summary>
+              <table class="values-table">
+                <thead><tr><th>Domain Group</th><th>Base (%)</th><th>MLP (%)</th><th>Transformer (%)</th><th>Δ (Trans − MLP)</th><th>Events (★ / ✕)</th></tr></thead>
+                <tbody>
+                  <tr><td>Actuation</td><td class="mono">4.1</td><td class="mono">30.0</td><td class="mono"><strong>46.3</strong></td><td class="mono" style="color:var(--emerald);">+16 pp</td><td class="mono">6★ / 3✕</td></tr>
+                  <tr><td>Mass</td><td class="mono">3.5</td><td class="mono">66.5</td><td class="mono"><strong>60.0</strong></td><td class="mono">−6 pp</td><td class="mono">7★ / 5✕</td></tr>
+                  <tr><td>Disturbance</td><td class="mono">4.0</td><td class="mono">13.7</td><td class="mono"><strong>54.7</strong></td><td class="mono" style="color:var(--emerald);">+41 pp</td><td class="mono">5★ / 3✕</td></tr>
+                  <tr><td>Contact</td><td class="mono">17.9</td><td class="mono">55.3</td><td class="mono"><strong>68.3</strong></td><td class="mono" style="color:var(--emerald);">+13 pp</td><td class="mono">5★ / 1✕</td></tr>
+                  <tr><td>Inertia</td><td class="mono">13.3</td><td class="mono">63.3</td><td class="mono"><strong>56.9</strong></td><td class="mono">−6 pp</td><td class="mono">5★ / 3✕</td></tr>
+                  <tr><td>COM</td><td class="mono">3.0</td><td class="mono">14.5</td><td class="mono"><strong>42.8</strong></td><td class="mono" style="color:var(--emerald);">+28 pp</td><td class="mono">3★ / 3✕</td></tr>
+                  <tr><td>Initial State</td><td class="mono">22.5</td><td class="mono">50.8</td><td class="mono"><strong>58.7</strong></td><td class="mono" style="color:var(--emerald);">+8 pp</td><td class="mono">3★ / 1✕</td></tr>
+                </tbody>
+              </table>
+            </details>
+          </div>
+        </div>
+      </article>
+
+      <!-- ---------- FINDING F3 ---------- -->
+      <article class="finding-block" id="f3">
+        <div class="finding-head">
+          <span class="f-badge">F3</span>
+          <h3 class="finding-title">Broader physical diversity need not improve joint generalization: partner-dependent interference favors 4-group Core</h3>
+        </div>
+        <p class="editorial-lead">
+          All seven physical groups act through the same closed-loop controller. Pairwise curriculum diagnostics expose dramatic <strong>partner-dependent interactions</strong>: pairing <em>Actuation + COM</em> facilitates reach by <strong>+33.21 pp</strong> (+13.35 pp isolated success), whereas <em>Actuation + Inertia</em> interferes by <strong>−24.02 pp</strong>—even though <em>Disturbance + Inertia</em> facilitates (+7.85 pp). Consequently, the four-group <strong>Core</strong> (Actuation, Mass, Disturbance, COM) beats seven-group <strong>Full</strong> on <strong>57 of 91</strong> joint OOD combinations, with its advantage widening monotonically as more groups shift together.
+        </p>
+
+        <!-- Interactive Lab 3: Network + Fig 4 -->
+        <div class="fig-frame" style="margin-bottom:18px;">
+          <div class="fig-head">
+            <div>
+              <div class="fig-title">Interactive 7-Domain Pairwise Interaction Network &amp; Sensitivity Diagnostics (Fig. 4)</div>
+              <div class="fig-sub">Click any domain node or edge to trace facilitation (+) vs. interference (−)</div>
+            </div>
+            <div class="pill-group">
+              <button class="pg-btn active" data-comp-view="pairs">Pairwise Gain F (Fig. 4b)</button>
+              <button class="pg-btn" data-comp-view="rcs">Base-DR RCS-AUC (Fig. 4a)</button>
+            </div>
+          </div>
+          <div class="fig-body">
+            <div class="comp-grid">
+              <div>
+                <div style="border:1px solid var(--border-subtle);border-radius:8px;overflow:hidden;">
+                  <svg id="interactionGraphSvg" viewBox="0 0 430 368" style="width:100%;height:auto;display:block;"></svg>
+                </div>
+                <div class="interaction-callout" id="interactionCallout"></div>
+              </div>
+              <div style="border:1px solid var(--border-subtle);border-radius:8px;padding:14px;background:#fafbfd;">
+                <div id="rcsAndPairsContainer"></div>
+              </div>
+            </div>
+
+            <details class="values-disclosure">
+              <summary>Values as a table (Fig. 4a RCS-AUC &amp; Appendix Table 16: Pairwise Joint %, F, O)</summary>
+              <div class="two-col" style="margin-top:8px;">
+                <table class="values-table">
+                  <thead><tr><th>Domain Group</th><th>Base-DR RCS-AUC</th><th>Core Isol. (%)</th><th>Full Isol. (%)</th></tr></thead>
+                  <tbody>
+                    <tr><td>Disturbance (Core)</td><td class="mono">52.1</td><td class="mono"><strong>68.0 ± 2.0</strong></td><td class="mono">62.9 ± 1.2</td></tr>
+                    <tr><td>Actuation (Core)</td><td class="mono">57.7</td><td class="mono"><strong>69.3 ± 2.8</strong></td><td class="mono">63.4 ± 2.5</td></tr>
+                    <tr><td>COM (Core)</td><td class="mono">61.8</td><td class="mono"><strong>71.1 ± 1.8</strong></td><td class="mono">69.0 ± 2.5</td></tr>
+                    <tr><td>Mass (Core)</td><td class="mono">64.1</td><td class="mono"><strong>92.1 ± 1.1</strong></td><td class="mono">87.3 ± 1.2</td></tr>
+                    <tr><td>Contact</td><td class="mono">81.3</td><td class="mono">94.5 ± 0.8</td><td class="mono"><strong>98.5 ± 0.7</strong></td></tr>
+                    <tr><td>Inertia</td><td class="mono">86.7</td><td class="mono">91.0 ± 1.1</td><td class="mono"><strong>97.8 ± 0.9</strong></td></tr>
+                    <tr><td>Initial state</td><td class="mono">88.3</td><td class="mono">92.0 ± 1.4</td><td class="mono"><strong>99.0 ± 0.5</strong></td></tr>
+                  </tbody>
+                </table>
+                <table class="values-table">
+                  <thead><tr><th>Domain Pair</th><th>Joint (%)</th><th>F (pp)</th><th>O (pp)</th></tr></thead>
+                  <tbody>
+                    <tr><td>Act. + COM</td><td class="mono">67.99</td><td class="mono" style="color:var(--emerald);"><strong>+33.21</strong></td><td class="mono" style="color:var(--emerald);">+13.35</td></tr>
+                    <tr><td>Dist. + COM</td><td class="mono">62.33</td><td class="mono" style="color:var(--emerald);">+14.91</td><td class="mono" style="color:var(--emerald);">+17.51</td></tr>
+                    <tr><td>Act. + Dist.</td><td class="mono">34.16</td><td class="mono" style="color:var(--emerald);">+12.61</td><td class="mono">−0.78</td></tr>
+                    <tr><td>Dist. + Inertia</td><td class="mono">77.49</td><td class="mono" style="color:var(--emerald);">+7.85</td><td class="mono" style="color:var(--emerald);">+7.72</td></tr>
+                    <tr><td>Mass + Dist.</td><td class="mono">63.77</td><td class="mono" style="color:var(--emerald);">+4.59</td><td class="mono" style="color:var(--emerald);">+6.02</td></tr>
+                    <tr><td>Mass + COM</td><td class="mono">60.11</td><td class="mono" style="color:var(--emerald);">+4.32</td><td class="mono" style="color:var(--emerald);">+8.84</td></tr>
+                    <tr><td>Mass + Inertia</td><td class="mono">82.28</td><td class="mono" style="color:var(--terracotta);">−1.77</td><td class="mono">+1.62</td></tr>
+                    <tr><td>COM + Inertia</td><td class="mono">77.81</td><td class="mono" style="color:var(--terracotta);">−10.05</td><td class="mono">+12.44</td></tr>
+                    <tr><td>Act. + Mass</td><td class="mono">61.62</td><td class="mono" style="color:var(--terracotta);">−12.49</td><td class="mono" style="color:var(--terracotta);">−8.38</td></tr>
+                    <tr><td>Act. + Inertia</td><td class="mono">48.00</td><td class="mono" style="color:var(--terracotta);"><strong>−24.02</strong></td><td class="mono" style="color:var(--terracotta);">−1.42</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- Interactive Lab 4: Core vs Full Scaling across 91 combinations -->
+        <div class="fig-frame">
+          <div class="fig-head">
+            <div>
+              <div class="fig-title">Core (4-Group, ~45k updates) vs. Full (7-Group, ~60k updates) Across Joint Shift Dimensionality</div>
+              <div class="fig-sub">91 fixed-checkpoint joint OOD combos (Core wins 57/91, 48.94% vs 45.57%) + 5-seed OOD-all</div>
+            </div>
+          </div>
+          <div class="fig-body">
+            <div class="scaling-tabs" id="scalingTabs"></div>
+            <div style="border:1px solid var(--border-subtle);border-radius:8px;padding:10px;background:#fcfdff;">
+              <svg id="scalingChartSvg" viewBox="0 0 740 190" style="width:100%;height:auto;display:block;"></svg>
+            </div>
+            <div class="interaction-callout" id="scalingDetail" style="margin-top:12px;"></div>
+
+            <details class="values-disclosure">
+              <summary>Values as a table (Appendix Tables 17 &amp; 18: 91-Combo Sweep &amp; Targeted Core Extensions)</summary>
+              <div class="two-col" style="margin-top:8px;">
+                <table class="values-table">
+                  <thead><tr><th>Active Groups</th><th>Combos</th><th>Core (%)</th><th>Full (%)</th><th>Diff (pp)</th><th>Wins</th></tr></thead>
+                  <tbody>
+                    <tr><td>3 groups</td><td class="mono">35</td><td class="mono">57.27</td><td class="mono">56.39</td><td class="mono" style="color:var(--emerald);">+0.88</td><td class="mono">20 / 15</td></tr>
+                    <tr><td>4 groups</td><td class="mono">35</td><td class="mono">46.55</td><td class="mono">42.71</td><td class="mono" style="color:var(--emerald);">+3.84</td><td class="mono">22 / 13</td></tr>
+                    <tr><td>5 groups</td><td class="mono">21</td><td class="mono">39.06</td><td class="mono">32.31</td><td class="mono" style="color:var(--emerald);">+6.75</td><td class="mono">15 / 6</td></tr>
+                    <tr><td><strong>All (3–5)</strong></td><td class="mono"><strong>91</strong></td><td class="mono"><strong>48.94</strong></td><td class="mono"><strong>45.57</strong></td><td class="mono" style="color:var(--emerald);"><strong>+3.37</strong></td><td class="mono"><strong>57 / 34</strong></td></tr>
+                  </tbody>
+                </table>
+                <table class="values-table">
+                  <thead><tr><th>Targeted Core + 1 Non-Core</th><th>Core (%)</th><th>Full (%)</th><th>Diff (pp)</th></tr></thead>
+                  <tbody>
+                    <tr><td>Core + Contact</td><td class="mono"><strong>46.8 ± 1.4</strong></td><td class="mono">34.2 ± 0.9</td><td class="mono" style="color:var(--emerald);">+12.6</td></tr>
+                    <tr><td>Core + Inertia</td><td class="mono"><strong>43.2 ± 1.2</strong></td><td class="mono">33.2 ± 0.7</td><td class="mono" style="color:var(--emerald);">+10.0</td></tr>
+                    <tr><td>Core + Initial state</td><td class="mono"><strong>46.1 ± 1.4</strong></td><td class="mono">35.9 ± 0.4</td><td class="mono" style="color:var(--emerald);">+10.2</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="paper-fig-wrap">
+          <button class="paper-fig-btn" data-lightbox-src="assets/figures/fig4_composition.png" data-lightbox-cap="Figure 4: Domain sensitivity and pairwise expansion evidence used to form the Core curriculum. (a) Base-DR RCS-AUC. (b) Pairwise range gain F relative to the two single-group references.">
+            <img src="assets/figures/fig4_composition.png" alt="Figure 4: Domain sensitivity and pairwise interactions" loading="lazy" />
+          </button>
+          <div class="paper-fig-cap"><strong>Figure 4 (Manuscript):</strong> Domain sensitivity (Base-DR RCS-AUC) and pairwise range gain $F$ motivating the four-group Core curriculum.</div>
+        </div>
+      </article>
+
+      <!-- ---------- FINDING F4 ---------- -->
+      <article class="finding-block" id="f4">
+        <div class="finding-head">
+          <span class="f-badge">F4</span>
+          <h3 class="finding-title">Integrated CS-AUC hides collapse at the strongest joint shift; HORIZON (Core) forms the dominant Pareto frontier</h3>
+        </div>
+        <p class="editorial-lead">
+          Across five independent training seeds (Table 2), OpenAI ADR achieves nearly the same CS-AUC as HORIZON (<strong>61.5% vs. 62.5%</strong>), yet trails by <strong>17.0 pp</strong> on seven-group OOD-all (<strong>19.8% vs. 36.8%</strong>) and nearly doubles Base tracking error (<strong>0.206 vs. 0.106</strong>). Direct-wide DR gets only <strong>10.3%</strong> OOD-all despite training at the maximum limits from update 0, confirming that broad exposure alone fails without recoverable progression.
+        </p>
+
+        <div class="fig-frame">
+          <div class="fig-head">
+            <div class="pill-group">
+              <button class="pg-btn active" data-bench-preset="cs_ood">CS-AUC vs. OOD-all</button>
+              <button class="pg-btn" data-bench-preset="err_ood">Base Error vs. OOD-all</button>
+              <button class="pg-btn" data-bench-preset="err_cs">Base Error vs. CS-AUC</button>
+            </div>
+            <div class="pill-group">
+              <button class="pg-btn active" data-bench-cat="all">All (11)</button>
+              <button class="pg-btn" data-bench-cat="adaptive">Adaptive DR</button>
+              <button class="pg-btn" data-bench-cat="fixed">Fixed / Linear</button>
+              <button class="pg-btn" data-bench-cat="adaptation">GRAM</button>
+              <button class="pg-btn" data-bench-cat="ablation">Ablations</button>
+            </div>
+          </div>
+
+          <div class="fig-body">
+            <div class="bench-grid">
+              <div style="border:1px solid var(--border-subtle);border-radius:8px;overflow:hidden;padding:6px;background:#fcfdff;">
+                <svg id="benchScatterSvg" viewBox="0 0 600 370" style="width:100%;height:auto;display:block;"></svg>
+              </div>
+              <div id="benchFocusBox"></div>
+            </div>
+
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Method (click row or point to compare)</th>
+                    <th>Group</th>
+                    <th data-sort-key="ood">OOD-all (%) ↑ ⇅</th>
+                    <th data-sort-key="baseErr">Base tracking (m/s) ↓ ⇅</th>
+                    <th data-sort-key="csAuc">CS-AUC (%) ↑ ⇅</th>
+                  </tr>
+                </thead>
+                <tbody id="table2Body"></tbody>
+              </table>
+            </div>
+            <p class="interactive-hint">Mean ± sample SD across 5 independent training seeds (except Linear†: 5 evaluation seeds of one run, using its last pre-expansion checkpoint). Budgets: ~45k PPO updates per seed, except HORIZON (Full) (~60k) and Multi-expert distillation (~135k).</p>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ==================== 05 · TABBED PROTOCOL & SPECS (tune-to-learn DNA) ==================== -->
+  <section class="sec" id="protocol">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-num">05</span>
+        <h2 class="sec-title">Controller Architecture, Curriculum &amp; Evaluation Specification</h2>
+      </div>
+
+      <p class="editorial-lead">
+        Inspect the exact configuration underlying all experiments—combining a <strong>2-layer causal Decoder-Only Transformer with 32-step RoPE KV-cache</strong>, asymmetric privileged PPO critic, procedural morphologies, and strict dual-criterion evaluation.
+      </p>
+
+      <div class="underline-tabs" role="tablist">
+        <button class="utab active" data-cfg-tab="actor"><span class="utab-tag core">ACTOR</span> Transformer Policy</button>
+        <button class="utab" data-cfg-tab="curriculum"><span class="utab-tag core">GATE</span> Curriculum &amp; PPO</button>
+        <button class="utab" data-cfg-tab="eval"><span class="utab-tag sim">EVAL</span> Success &amp; AUC Criteria</button>
+        <button class="utab" data-cfg-tab="morph"><span class="utab-tag sim">SIM</span> Procedural Bodies</button>
+      </div>
+
+      <div class="config-pane active" data-cfg-pane="actor">
+<pre class="yaml-block"># Deployed Actor &amp; Privileged Critic (Strictly audited against Appendix Table 5)
+policy_class:          "2-layer Causal Decoder-Only Transformer"
+embedding_dim:         128       # 8 attention heads (head_dim = 16)
+transformer_layers:    2
+attention_heads:       8
+feedforward_dim:       512       # GELU activation + LayerNorm
+kv_cache_window:       32 steps  # 0.64 s temporal context at 50 Hz control
+positional_encoding:   RoPE (base = 10000)
+init_action_noise_std: 1.2
+inputs_per_step:       [o_t (proprioception), c_t (velocity cmd), a_{t-1} (prev action)]
+deployment_action:     deterministic mean μ_t  (fixed weights; zero privileged labels)
+
+privileged_critic (PPO training only):
+  critic_hidden_dims:         [512, 256, 128]
+  privileged_encoder_hidden:  64
+  obs_normalizer:             EmpiricalNormalization (restored on rollback; frozen at eval)</pre>
+      </div>
+
+      <div class="config-pane" data-cfg-pane="curriculum">
+<pre class="yaml-block"># HORIZON (Core) Curriculum &amp; PPO Settings (Strictly audited against Appendix Tables 4 &amp; 6)
+core_expanded_groups:    [actuation, mass, disturbance, COM]
+base_held_groups:        [contact, inertia, initial_state]
+selection_mode:          focused (seed-shuffled queue; 1 candidate group per phase)
+
+phase_budget:            max 1,500 PPO updates / phase (recent 500 aggregated for L_k)
+retry_interp (α):        0.4       # f_cand = f★ + α * (f⁻ - f★)   [App. Tab. 15: α=0.2→25.98%, 0.4→33.98%, 0.6→28.08%]
+feasibility_gate (L_k):  e_k ≤ 0.50  AND  ℓ_k ≥ 0.85
+retention_gate (C_k):    e_{k|★} ≤ 1.05 · e★  AND  R_{k|★} ≥ R★ - 0.05 · |R★|  (one-rollout ≤ 1,000 steps)
+rollback_on_failure:     true      # restores actor, critic, optimizer, LR, normalizers, sim/RNG snapshot; clears KV &amp; PPO buffers
+
+ppo_settings (Appendix Table 6):
+  steps_per_env: 24   |   learning_epochs: 8   |   minibatches: 4
+  learning_rate: 5e-5 (adaptive, target KL = 0.01)   |   entropy_coef: 0.01
+  gamma: 0.99   |   GAE lam: 0.95   |   clip_range: 0.2   |   value_loss_coef: 1.0 (clipped)   |   max_grad_norm: 1.0</pre>
+      </div>
+
+      <div class="config-pane" data-cfg-pane="eval">
+<pre class="yaml-block"># Fixed-Policy Evaluation Protocol (Section 4.1)
+episode_horizon:         1,000 control steps (20.0 s at 50 Hz; 200 Hz physics, decimation=4)
+episode_success_rule:    (steps_survived ≥ 950)  AND  (planar MAE velocity error &lt; 0.4 m/s, excl. yaw)
+
+ood_all_evaluation:      All 7 physical groups simultaneously at maximum search-limit intervals (s = 1.0)
+common_severity_path:    Linear interpolation of every interval from Base (s=0.0) to search limit (s=1.0)
+cs_auc_metric:           Trapezoidal integral of success (%) along shared path s ∈ [0, 1]  (scale 0–100)
+budget_accounting:       Includes Base init, failed phases, and retries (~45k Core, ~60k Full); retention rollouts excluded</pre>
+      </div>
+
+      <div class="config-pane" data-cfg-pane="morph">
+<pre class="yaml-block"># Procedural Bodies (metamorphosis / go2_scaled)
+reference_anchor:        Unitree Go2 URDF (3-joint leg topology: hip / thigh / calf)
+per_env_scaling:
+  body_length:           [0.84, 1.16]
+  body_width / height:   [0.88, 1.12]
+  leg_length:            [0.84, 1.16]   (thigh/calf ratio offset [-0.12, 0.12])
+  thigh_radius:          [0.85, 1.15]   |   calf_radius: [0.90, 1.10]
+link_inertial_scaling:   Derived consistently from scaled geometry across parallel environments</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 06 · HARDWARE TRANSFER & SWISS VIDEO PLAYER ==================== -->
+  <section class="sec" id="hardware">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-num">06</span>
+        <h2 class="sec-title">Fixed-Weight Hardware Transfer &amp; Supplementary Video</h2>
+      </div>
+
+      <p class="editorial-lead">
+        To verify that simulation robustness translates to physical hardware, we deploy the fixed-weight policy zero-shot on a <strong>Unitree Go2</strong> without privileged labels or online optimization. Across <strong>120 repeated 20-second trials</strong> (5 s balance + 15 s commanded walking), HORIZON maintains balance in <strong>57/60</strong> and completes locomotion in <strong>49/60</strong> trials, compared with <strong>31/60</strong> balance and <strong>0/60</strong> locomotion for Base-DR.
+      </p>
+
+      <!-- Swiss Video + Chapter Index (1080p Silent Re-spliced Footage — Zero Music/Narration) -->
+      <div class="sgs-video-grid">
+        <div class="video-frame">
+          <video id="horizonVideo" controls muted playsinline preload="metadata" poster="assets/media/poster_1080p.jpg">
+            <source src="assets/media/HORIZON_1080p_silent.mp4" type="video/mp4" />
+            Your browser does not support HTML5 video playback.
+          </video>
+        </div>
+
+        <div class="swiss-chapters" id="swissChapters">
+          <div>
+            <div class="ch-group-head"><span>Simulation OOD (1080p · Silent)</span><span>Isaac Lab</span></div>
+            <div class="ch-list">
+              <button class="ch-item active" data-seek="0">01 Extreme Long Calf (0:00)</button>
+              <button class="ch-item" data-seek="10">02 Extreme Short Calf (0:10)</button>
+              <button class="ch-item" data-seek="20">03 250 N Impulse (0:20)</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="ch-group-head"><span>Unitree Go2 Hardware (1080p · Silent)</span><span>Fixed Weights</span></div>
+            <div class="ch-list">
+              <button class="ch-item" data-seek="26.23">04 Dynamic Load vs Base (0:26)</button>
+              <button class="ch-item" data-seek="35.43">05 Front Knee Lock vs Base (0:35)</button>
+              <button class="ch-item" data-seek="47.27">06 Hind Knee Lock (0:47)</button>
+              <button class="ch-item" data-seek="57.13">07 Four-Leg Stilts vs Base (0:57)</button>
+              <button class="ch-item" data-seek="77.13">08 Rear-Leg Stilts vs Base (1:17)</button>
+              <button class="ch-item" data-seek="91.67">09 Stilts + Dual Load (1:31)</button>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border-subtle);padding-top:12px;">
+            <div style="font-size:0.78rem;font-weight:650;color:var(--ink);margin-bottom:8px;">Repeated-Trial Breakdown (120 Trials)</div>
+            <div id="hwBreakdownContainer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 07 · BIBTEX ==================== -->
+  <section class="sec" id="bibtex">
+    <div class="container">
+      <div class="sec-head">
+        <span class="sec-num">07</span>
+        <h2 class="sec-title">BibTeX</h2>
+      </div>
+
+      <div class="bibtex-box">
+        <button class="copy-btn" id="copyBibBtn">Copy BibTeX</button>
+<pre id="bibtexCode" style="margin:0;white-space:pre;">@article{bai2026horizon,
+  title         = {HORIZON: Recoverable Physical-Domain Expansion for Policy Generalization},
+  author        = {Bai, Chenhao and Lu, Liqin and Wang, Kaijun and Chen, Hui and
+                   Shi, Jin-Chuan and Liu, Yuyang and Chen, Hao and Shen, Chunhua},
+  journal       = {arXiv preprint arXiv:2606.05143},
+  year          = {2026},
+  eprint        = {2606.05143},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2606.05143}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <strong>HORIZON</strong> · Zhejiang University (State Key Lab of CAD &amp; CG) &amp; Zhejiang University of Technology · All metrics, equations, and figures strictly match the manuscript.
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="figureLightbox" role="dialog" aria-modal="true" aria-label="Figure preview">
+    <div class="lightbox-inner">
+      <img id="lightboxImg" src="" alt="Expanded manuscript figure" />
+      <div class="lightbox-bar">
+        <span id="lightboxCaption"></span>
+        <button class="pill-btn sm" id="lightboxClose">Close (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooltip -->
+  <div class="float-tooltip" id="floatTooltip"></div>
+
+  <script src="data.js"></script>
+  <script src="fig3_data.js"></script>
+  <script src="sim_engine.js"></script>
+  <script src="animations.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
