@@ -165,9 +165,36 @@
     });
   }
 
+  function initDiagnosticRouter() {
+    const cards = Array.from(document.querySelectorAll("[data-router-pick]"));
+    if (!cards.length) return;
+
+    cards.forEach(card => {
+      card.addEventListener("click", () => {
+        const pick = card.dataset.routerPick;
+        cards.forEach(c => c.classList.toggle("picked", c === card));
+
+        if (pick === "erosion") {
+          const line = document.querySelector('[data-diff-note="warn_retract"]');
+          if (line) line.click();
+        } else if (pick === "gating") {
+          const gateBtn = document.querySelector('[data-t1-filter="gate"]');
+          if (gateBtn) gateBtn.click();
+        } else if (pick === "interference") {
+          const pairTab = document.querySelector('[data-comp-view="pairs"]');
+          if (pairTab) pairTab.click();
+          // Highlight the strongest destructive pair (Act. + Inertia, last row in pairwiseInteractions)
+          const bars = document.querySelectorAll("[data-pair-bar]");
+          if (bars.length) bars[bars.length - 1].click();
+        }
+      });
+    });
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
     initScrollSpy();
     initPseudocodeDiff();
+    initDiagnosticRouter();
     initConfigTabs();
     initSwissVideoChapters();
     initLightbox();

@@ -130,20 +130,23 @@
       <div class="router-eyebrow">Before digging into the curriculum mechanics —</div>
       <h2 class="router-heading">Which failure mode breaks physical-domain expansion first?</h2>
       <div class="router-cards">
-        <a class="router-card" href="#method" style="--rc-color:#b83b35;">
-          <div class="rc-title">Learner Erosion After Rejection</div>
-          <p>Even when a curriculum retracts a failed range (as in ADR/DORAEMON), gradient updates accumulated during failure persist inside the actor, critic, and normalizers.</p>
+        <a class="router-card" href="#method" data-router-pick="erosion" style="--rc-color:#b83b35;">
+          <div class="rc-top"><span class="rc-badge">Hypothesis A</span><span class="rc-arrow">Inspect mechanism →</span></div>
+          <div class="rc-title">Retracting ranges without rolling back the policy</div>
+          <p>Corrupted updates from failed phases remain inside the learner.</p>
         </a>
-        <a class="router-card" href="#f1" style="--rc-color:#15466e;">
-          <div class="rc-title">One-Sided Gating ($L_k$ vs. $C_k$)</div>
-          <p>Checking only candidate feasibility allows forgetting on accepted domains (−9.37 pp Base); checking only retention lets unmastered ranges accumulate (−19.27 pp).</p>
+        <a class="router-card" href="#f1" data-router-pick="gating" style="--rc-color:#15466e;">
+          <div class="rc-top"><span class="rc-badge">Hypothesis B</span><span class="rc-arrow">See ablation evidence →</span></div>
+          <div class="rc-title">Checking only feasibility or only retention</div>
+          <p>A one-sided gate either forgets past domains or accepts unmastered ones.</p>
         </a>
-        <a class="router-card" href="#f3" style="--rc-color:#2d8659;">
-          <div class="rc-title">Partner-Dependent Interference</div>
-          <p>Randomizing all 7 groups simultaneously introduces destructive interactions (e.g., Actuation + Inertia: −24.02 pp) that weaken joint generalization.</p>
+        <a class="router-card" href="#f3" data-router-pick="interference" style="--rc-color:#2d8659;">
+          <div class="rc-top"><span class="rc-badge">Hypothesis C</span><span class="rc-arrow">Explore interactions →</span></div>
+          <div class="rc-title">Expanding all seven physical groups together</div>
+          <p>Broader diversity can trigger negative cross-domain interference.</p>
         </a>
       </div>
-      <div class="router-foot">Pick any failure mode to jump directly to its interactive analysis — or scroll straight through.</div>
+      <div class="router-foot">Pick your intuition to jump directly to its mechanism and empirical evidence — or scroll straight through.</div>
     </div>
   </div>
 
@@ -580,13 +583,6 @@
               </div>
             </details>
           </div>
-        </div>
-
-        <div class="paper-fig-wrap">
-          <button class="paper-fig-btn" data-lightbox-src="assets/figures/fig4_composition.png" data-lightbox-cap="Figure 4: Domain sensitivity and pairwise expansion evidence used to form the Core curriculum. (a) Base-DR RCS-AUC. (b) Pairwise range gain F relative to the two single-group references.">
-            <img src="assets/figures/fig4_composition.png" alt="Figure 4: Domain sensitivity and pairwise interactions" loading="lazy" />
-          </button>
-          <div class="paper-fig-cap"><strong>Figure 4 (Manuscript):</strong> Domain sensitivity (Base-DR RCS-AUC) and pairwise range gain $F$ motivating the four-group Core curriculum.</div>
         </div>
       </article>
 
