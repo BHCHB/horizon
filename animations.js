@@ -41,237 +41,282 @@
     }
 
     renderSVG() {
-      // Coordinate system scaled cleanly from build_readable_architecture.py (5.5 x 2.88 in -> 990 x 518 px, 1 in = 180 px)
+      // Faithful wide landscape proportions matching Manuscript Fig. 2 (1160 x 492 -> ~2.36:1)
+      // Uses native SVG baseline-shift="sub"/"super" (zero Unicode subscript fallback glyphs!)
+      const M = (txt, sz = 16.5, extra = "") =>
+        `<tspan font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="${sz}" ${extra}>${txt}</tspan>`;
+      const SUB = (txt, sz = 11.5, roman = false) =>
+        `<tspan font-family="${roman ? "Inter, sans-serif" : "Georgia, 'Times New Roman', serif"}" font-style="${roman ? "normal" : "italic"}" font-size="${sz}" baseline-shift="sub">${txt}</tspan>`;
+      const SUP = (txt, sz = 11.5) =>
+        `<tspan font-family="Georgia, 'Times New Roman', serif" font-style="normal" font-size="${sz}" baseline-shift="super">${txt}</tspan>`;
+      const RM = (txt, sz = 16, extra = "") =>
+        `<tspan font-family="Georgia, 'Times New Roman', serif" font-style="normal" font-size="${sz}" ${extra}>${txt}</tspan>`;
+
       this.wrap.innerHTML = `
-        <svg id="fig2AnimSvg" viewBox="0 0 990 526" role="img" aria-label="Interactive animated Figure 2: HORIZON architecture and checkpointed loop" style="width:100%;height:auto;display:block;">
+        <svg id="fig2AnimSvg" viewBox="0 0 1160 492" role="img" aria-label="Interactive animated Figure 2: HORIZON architecture and checkpointed loop" style="width:100%;height:auto;display:block;">
           <defs>
             <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
               <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#353230"/>
             </marker>
             <marker id="arr-coral" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#D7655D"/>
+              <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#C95951"/>
             </marker>
             <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-              <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#376A85"/>
+              <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2F6686"/>
             </marker>
-            <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#4B928A"/>
+            <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#2A9D8F"/>
             </marker>
-            <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#579658"/>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#4E944F"/>
             </marker>
-            <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#C35750"/>
+            <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#C35048"/>
             </marker>
             <clipPath id="clip-bodies">
-              <rect x="14" y="76" width="170" height="106" rx="7"/>
+              <rect x="24" y="64" width="220" height="132" rx="8"/>
             </clipPath>
           </defs>
 
-          <!-- Outer dashed closed-loop enclosure -->
-          <rect class="f2-stage" data-s="6" x="196" y="6" width="788" height="512" rx="14" fill="none" stroke="#C5B29A" stroke-width="1.4" stroke-dasharray="6 5"/>
-          <text class="f2-stage" data-s="6" x="212" y="21" font-family="Inter, sans-serif" font-size="10.5" font-style="italic" fill="#645D57">Verdict feeds next-range decision; completed search → zero-shot hardware evaluation</text>
+          <!-- Outer dashed closed-loop enclosure (matching Fig. 2 L-shaped wrap) -->
+          <path class="f2-stage" data-s="6"
+                d="M 274 20 Q 274 8 286 8 L 1140 8 Q 1152 8 1152 20 L 1152 474 Q 1152 486 1140 486 L 20 486 Q 8 486 8 474 L 8 264 Q 8 252 20 252 L 262 252 Q 274 252 274 240 Z"
+                fill="none" stroke="#C5B29A" stroke-width="1.5" stroke-dasharray="7 5"/>
+          <text class="f2-stage" data-s="6" x="292" y="29" font-family="Inter, sans-serif" font-size="12.5" font-style="italic" fill="#353230">Verdict feeds next-range decision; completed search → hardware evaluation</text>
 
           <!-- ==================== STAGE 1: PROCEDURAL BODIES ==================== -->
           <g class="f2-stage" data-s="1">
-            <rect x="6" y="45" width="186" height="184" rx="12" fill="#FBF0EE" stroke="#D7655D" stroke-width="1.4"/>
-            <rect x="10" y="14" width="178" height="46" rx="10" fill="#8A8A8A"/>
-            <text x="99" y="42" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-style="italic" font-weight="700" fill="#FFFFFF">Procedural Bodies</text>
-            <image href="assets/figures/procedural_bodies.jpg" x="14" y="76" width="170" height="106" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-bodies)"/>
-            <rect x="14" y="76" width="170" height="106" rx="7" fill="none" stroke="#D7655D" stroke-width="0.9" opacity="0.5"/>
-            <text x="99" y="207" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#353230">Random morphology</text>
+            <rect x="16" y="34" width="236" height="202" rx="14" fill="#FCF1EF" stroke="#C95951" stroke-width="1.8"/>
+            <rect x="30" y="10" width="208" height="44" rx="22" fill="#8A8A8A"/>
+            <text x="134" y="38" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16.5" font-style="italic" font-weight="700" fill="#FFFFFF">Procedural Bodies</text>
+            <image href="assets/figures/procedural_bodies.jpg" x="24" y="64" width="220" height="132" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-bodies)"/>
+            <rect x="24" y="64" width="220" height="132" rx="8" fill="none" stroke="#C95951" stroke-width="1" opacity="0.45"/>
+            <text x="134" y="220" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#231F1E">random morphology</text>
           </g>
 
           <!-- ==================== STAGE 2: SELECT DOMAIN GROUP ==================== -->
           <g class="f2-stage" data-s="2">
-            <path d="M 99 229 L 99 249" stroke="#D7655D" stroke-width="2" marker-end="url(#arr-coral)" class="f2-flow"/>
-            <rect x="6" y="274" width="186" height="236" rx="12" fill="#FBF0EE" stroke="#D7655D" stroke-width="1.4"/>
-            <rect x="10" y="250" width="178" height="48" rx="10" fill="#D7655D"/>
-            <text x="99" y="279" text-anchor="middle" font-family="Georgia, serif" font-size="14" font-style="italic" font-weight="700" fill="#FFFFFF">Select group gₖ</text>
-            <text x="99" y="322" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.8" fill="#353230">One group per phase</text>
+            <path d="M 134 236 L 134 259" stroke="#C95951" stroke-width="2.2" marker-end="url(#arr-coral)" class="f2-flow"/>
+            <rect x="16" y="286" width="236" height="190" rx="14" fill="#FCF1EF" stroke="#C95951" stroke-width="1.8"/>
+            <rect x="26" y="261" width="216" height="46" rx="23" fill="#D46058"/>
+            <text x="134" y="290" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16.5" font-style="italic" font-weight="700" fill="#FFFFFF">Select Domain Group</text>
 
-            <!-- 7 Group Pills (exact layout from build_readable_architecture.py) -->
+            <!-- Active group pointer -->
+            <text x="41" y="330" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#231F1E">▼ ${M("g", 14.5)}${SUB("k", 10.5)}</text>
+
+            <!-- All 7 Group Pills in one clean row (matching Paper Fig. 2) -->
             <g class="f2-group-pill active-group">
-              <rect x="20" y="346" width="34" height="34" rx="7" fill="#D7655D" stroke="#B84B43" stroke-width="1.4"/>
-              <text x="37" y="368" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF">A</text>
+              <rect x="24" y="344" width="28" height="40" rx="7" fill="#C4443E" stroke="#9C2D28" stroke-width="1.5"/>
+              <text x="38" y="369" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#FFFFFF">A</text>
             </g>
-            <rect x="60" y="346" width="34" height="34" rx="7" fill="#F7F5F4" stroke="#ADA4A0" stroke-width="1.2" stroke-dasharray="3 2"/>
-            <text x="77" y="368" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#625B58">M</text>
+            <rect x="56" y="344" width="28" height="40" rx="7" fill="#F4F2F1" stroke="#B6AEAA" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="70" y="369" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#766F6C">M</text>
 
-            <rect x="100" y="346" width="34" height="34" rx="7" fill="#F7F5F4" stroke="#ADA4A0" stroke-width="1.2" stroke-dasharray="3 2"/>
-            <text x="117" y="368" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#625B58">D</text>
+            <rect x="88" y="344" width="28" height="40" rx="7" fill="#F4F2F1" stroke="#B6AEAA" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="102" y="369" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#766F6C">D</text>
 
-            <rect x="140" y="346" width="34" height="34" rx="7" fill="#F7F5F4" stroke="#ADA4A0" stroke-width="1.2" stroke-dasharray="3 2"/>
-            <text x="157" y="368" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#625B58">C</text>
+            <rect x="120" y="344" width="26" height="40" rx="7" fill="#F4F2F1" stroke="#B6AEAA" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="133" y="369" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#766F6C">C</text>
 
-            <rect x="26" y="392" width="34" height="34" rx="7" fill="#F7F5F4" stroke="#ADA4A0" stroke-width="1.2" stroke-dasharray="3 2"/>
-            <text x="43" y="414" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#625B58">I</text>
+            <rect x="150" y="344" width="24" height="40" rx="7" fill="#F4F2F1" stroke="#B6AEAA" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="162" y="369" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="600" fill="#766F6C">I</text>
 
-            <rect x="66" y="392" width="54" height="34" rx="7" fill="#F7F5F4" stroke="#ADA4A0" stroke-width="1.2" stroke-dasharray="3 2"/>
-            <text x="93" y="414" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#625B58">COM</text>
+            <rect x="178" y="344" width="35" height="40" rx="7" fill="#F4F2F1" stroke="#B6AEAA" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="195.5" y="369" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#766F6C">COM</text>
 
-            <rect x="126" y="392" width="46" height="34" rx="7" fill="#F7F5F4" stroke="#ADA4A0" stroke-width="1.2" stroke-dasharray="3 2"/>
-            <text x="149" y="414" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#625B58">Init</text>
+            <rect x="217" y="344" width="27" height="40" rx="7" fill="#F4F2F1" stroke="#B6AEAA" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="230.5" y="369" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#766F6C">Init</text>
 
-            <text x="99" y="458" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#625B58">Others use accepted</text>
-            <text x="99" y="474" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#625B58">ranges</text>
+            <text x="134" y="418" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.2" font-style="italic" fill="#5A5350">other groups use accepted ranges</text>
+            <text x="134" y="436" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#5A5350">(one domain group per phase)</text>
 
-            <!-- Connector into Frontier Expansion -->
-            <path d="M 192 363 L 207 363" stroke="#D7655D" stroke-width="2" marker-end="url(#arr-coral)" class="f2-flow"/>
+            <!-- Bidirectional arrows connecting Select Domain Group <-> Frontier Expansion -->
+            <path d="M 288 338 L 256 338" stroke="#C95951" stroke-width="2.2" marker-end="url(#arr-coral)"/>
+            <path d="M 252 368 L 284 368" stroke="#C95951" stroke-width="2.2" marker-end="url(#arr-coral)" class="f2-flow"/>
           </g>
 
           <!-- ==================== STAGE 3: FRONTIER EXPANSION ==================== -->
           <g class="f2-stage" data-s="3">
-            <rect x="208" y="45" width="230" height="398" rx="12" fill="#FBF0EE" stroke="#D7655D" stroke-width="1.4"/>
-            <rect x="216" y="26" width="214" height="44" rx="10" fill="#D7655D"/>
-            <text x="323" y="53" text-anchor="middle" font-family="Georgia, serif" font-size="14.5" font-style="italic" font-weight="700" fill="#FFFFFF">Frontier expansion</text>
+            <rect x="288" y="70" width="260" height="330" rx="14" fill="#FCF1EF" stroke="#C95951" stroke-width="1.8"/>
+            <rect x="304" y="44" width="228" height="48" rx="24" fill="#D46058"/>
+            <text x="418" y="74" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-style="italic" font-weight="700" fill="#FFFFFF">Frontier Expansion</text>
 
             <!-- PASS -> GROW Card -->
             <g id="f2GrowBox" class="f2-branch-box">
-              <rect x="218" y="96" width="210" height="128" rx="9" fill="#E5F1E0" stroke="#6AA45E" stroke-width="1.5"/>
-              <text x="323" y="123" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#2F5E2B">✓ pass → grow</text>
-              <text x="323" y="160" text-anchor="middle" font-family="Georgia, serif" font-size="13.5" font-style="italic" fill="#1F2937">f<tspan dy="3" font-size="9.5" font-style="normal">cand</tspan><tspan dy="-3"> = Γ(f</tspan><tspan dy="-4" font-size="9">★</tspan><tspan dy="7" dx="-6" font-size="9">k</tspan><tspan dy="-3">, b; ρ</tspan><tspan dy="3" font-size="9" font-style="normal">grow</tspan><tspan dy="-3">)</tspan></text>
-              <text x="323" y="198" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#374151">Expand [lower, upper] outward</text>
+              <rect x="302" y="106" width="232" height="122" rx="10" fill="#E3F1DD" stroke="#5A9A4E" stroke-width="1.6"/>
+              <text x="418" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="15.5" font-weight="700" fill="#2A5826">✓ pass  →  grow</text>
+              <text x="418" y="174" text-anchor="middle" fill="#1F2937">
+                ${M("f", 18)}${SUB("cand", 11.5, true)}${RM(" = Γ(", 17.5)}${M("f", 18)}${SUB("k", 11.5)}${SUP("★", 11.5)}${RM(", ", 17.5)}${M("b", 18)}${RM("; ", 17.5)}${M("ρ", 18)}${SUB("grow", 11.5, true)}${RM(")", 17.5)}
+              </text>
+              <text x="418" y="210" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.2" font-style="italic" fill="#2D3748">[lower, upper] expand outward</text>
             </g>
 
             <!-- FAIL -> ALPHA-RETRY Card -->
             <g id="f2RetryBox" class="f2-branch-box">
-              <rect x="218" y="242" width="210" height="176" rx="9" fill="#F5DCD7" stroke="#C35750" stroke-width="1.5"/>
-              <text x="323" y="268" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#943A36">× fail → α-retry</text>
-              <text x="323" y="302" text-anchor="middle" font-family="Georgia, serif" font-size="13.2" font-style="italic" fill="#1F2937">f<tspan dy="3" font-size="9.5" font-style="normal">cand</tspan><tspan dy="-3"> = f</tspan><tspan dy="-4" font-size="9">★</tspan><tspan dy="7" dx="-6" font-size="9">k</tspan><tspan dy="-3"> + α(f</tspan><tspan dy="-4" font-size="9">−</tspan><tspan dy="7" dx="-6" font-size="9">k</tspan><tspan dy="-3"> − f</tspan><tspan dy="-4" font-size="9">★</tspan><tspan dy="7" dx="-6" font-size="9">k</tspan><tspan dy="-3">)</tspan></text>
+              <rect x="302" y="242" width="232" height="146" rx="10" fill="#F6DDD8" stroke="#C35048" stroke-width="1.6"/>
+              <text x="418" y="269" text-anchor="middle" font-family="Inter, sans-serif" font-size="15.5" font-weight="700" fill="#94322E">× fail  →  α-retry</text>
+              <text x="418" y="305" text-anchor="middle" fill="#1F2937">
+                ${M("f", 17.5)}${SUB("cand", 11, true)}${RM(" = ", 17)}${M("f", 17.5)}${SUB("k", 11)}${SUP("★", 11)}${RM(" + ", 17)}${M("α", 17.5)}${RM("(", 17)}${M("f", 17.5)}${SUB("k", 11)}${SUP("−", 11)}${RM(" − ", 17)}${M("f", 17.5)}${SUB("k", 11)}${SUP("★", 11)}${RM(")", 17)}
+              </text>
 
-              <!-- Exact bracket segment from paper Fig 2 -->
-              <line x1="238" y1="360" x2="408" y2="360" stroke="#A34942" stroke-width="2"/>
-              <line x1="242" y1="351" x2="242" y2="369" stroke="#A34942" stroke-width="2"/>
-              <line x1="342" y1="351" x2="342" y2="369" stroke="#A34942" stroke-width="2.2"/>
-              <line x1="404" y1="351" x2="404" y2="369" stroke="#A34942" stroke-width="2"/>
-              <circle cx="342" cy="360" r="4.5" fill="#C35750"/>
-              <text x="242" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="12.5" font-style="italic" fill="#353230">f<tspan dy="-4" font-size="9">−</tspan><tspan dy="7" dx="-5" font-size="9">k</tspan></text>
-              <text x="342" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="12.5" font-style="italic" fill="#943A36" font-weight="700">f<tspan dy="3" font-size="9" font-style="normal">cand</tspan></text>
-              <text x="404" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="12.5" font-style="italic" fill="#353230">f<tspan dy="-4" font-size="9">★</tspan><tspan dy="7" dx="-5" font-size="9">k</tspan></text>
+              <!-- Exact bracket segment from paper Fig. 2 -->
+              <line x1="322" y1="340" x2="514" y2="340" stroke="#9C3C36" stroke-width="2.1"/>
+              <line x1="324" y1="331" x2="324" y2="349" stroke="#9C3C36" stroke-width="2.1"/>
+              <line x1="444" y1="331" x2="444" y2="349" stroke="#9C3C36" stroke-width="2.3"/>
+              <line x1="512" y1="331" x2="512" y2="349" stroke="#9C3C36" stroke-width="2.1"/>
+              <circle cx="444" cy="340" r="4.5" fill="#C35048"/>
+              <text x="324" y="373" text-anchor="middle" fill="#231F1E">${M("f", 16.5)}${SUB("k", 11)}${SUP("−", 11)}</text>
+              <text x="444" y="373" text-anchor="middle" fill="#94322E">${M("f", 16.5, 'font-weight="700"')}${SUB("cand", 11, true)}</text>
+              <text x="512" y="373" text-anchor="middle" fill="#231F1E">${M("f", 16.5)}${SUB("k", 11)}${SUP("★", 11)}</text>
             </g>
-
-            <!-- Arrow to Rollout -->
-            <path d="M 438 232 L 453 232" stroke="#D7655D" stroke-width="2" marker-end="url(#arr-coral)" class="f2-flow"/>
           </g>
 
           <!-- ==================== STAGE 4: ROLLOUT (DECODER-ONLY TRANSFORMER) ==================== -->
           <g class="f2-stage" data-s="4">
-            <rect x="454" y="45" width="260" height="398" rx="12" fill="#FBF0EE" stroke="#D7655D" stroke-width="1.4"/>
-            <rect x="462" y="26" width="244" height="44" rx="10" fill="#D7655D"/>
-            <text x="584" y="53" text-anchor="middle" font-family="Georgia, serif" font-size="14.5" font-style="italic" font-weight="700" fill="#FFFFFF">Rollout</text>
+            <rect x="560" y="70" width="276" height="330" rx="14" fill="#FCF1EF" stroke="#C95951" stroke-width="1.8"/>
+            <rect x="578" y="44" width="240" height="48" rx="24" fill="#D46058"/>
+            <text x="698" y="74" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-style="italic" font-weight="700" fill="#FFFFFF">Rollout</text>
 
-            <text x="584" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#353230">Decoder-only Transformer</text>
+            <text x="698" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="14.5" font-style="italic" font-weight="700" fill="#231F1E">Decoder-Only Transformer</text>
 
             <!-- Current Input -->
-            <rect x="472" y="102" width="196" height="30" rx="6" fill="#FCE7D9" stroke="#D7655D" stroke-width="1.1"/>
-            <text x="570" y="121" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.2" font-weight="700" fill="#353230">oₜ, cₜ, aₜ₋₁</text>
-            <path d="M 570 132 L 570 144" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+            <rect x="572" y="126" width="212" height="28" rx="6" fill="#FCE7D9" stroke="#C9735B" stroke-width="1.15"/>
+            <text x="678" y="144" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#231F1E">
+              Current input:&#160;${M("o", 13.5, 'font-weight="700"')}${SUB("t", 9.5)}${RM(", ", 12.5)}${M("c", 13.5, 'font-weight="700"')}${SUB("t", 9.5)}${RM(", ", 12.5)}${M("a", 13.5, 'font-weight="700"')}${SUB("t−1", 9.5)}
+            </text>
+            <path d="M 654 154 L 654 164" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
 
             <!-- Input projection -->
-            <rect x="484" y="146" width="172" height="27" rx="6" fill="#FFFAF8" stroke="#D7655D" stroke-width="1.1"/>
-            <text x="570" y="164" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#353230">Input projection</text>
-            <path d="M 570 173 L 570 198" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+            <rect x="582" y="166" width="144" height="24" rx="5" fill="#FFFAF8" stroke="#C9735B" stroke-width="1.1"/>
+            <text x="654" y="182" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#353230">Input projection</text>
+            <path d="M 654 190 L 654 206" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
 
             <!-- x2 Decoder Layers Container -->
-            <rect x="464" y="186" width="240" height="162" rx="9" fill="#FFFDFC" stroke="#CF9B94" stroke-width="1.3" stroke-dasharray="5 3"/>
-            <text x="688" y="203" text-anchor="end" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#353230">× 2</text>
+            <rect x="570" y="198" width="256" height="140" rx="10" fill="#FFFDFC" stroke="#CF9B94" stroke-width="1.35" stroke-dasharray="5 3"/>
+            <text x="790" y="216" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#9E4842">× 2</text>
 
-            <!-- Q K V -->
-            <rect x="506" y="201" width="110" height="30" rx="6" fill="#FCE7D9" stroke="#D7655D" stroke-width="1.1"/>
-            <text x="561" y="220" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#353230">Qₜ  Kₜ  Vₜ</text>
+            <!-- Q K V (centered on x=654 spine, leaving 44px corridor for write K,V!) -->
+            <rect x="600" y="208" width="108" height="28" rx="6" fill="#FCE7D9" stroke="#C9735B" stroke-width="1.15"/>
+            <text x="654" y="227" text-anchor="middle" fill="#231F1E">
+              ${M("Q", 14, 'font-weight="700"')}${SUB("t", 9.5)}&#160;&#160;${M("K", 14, 'font-weight="700"')}${SUB("t", 9.5)}&#160;&#160;${M("V", 14, 'font-weight="700"')}${SUB("t", 9.5)}
+            </text>
 
-            <!-- KV Cache 32 steps -->
-            <rect x="628" y="218" width="70" height="54" rx="7" fill="#EAF3F8" stroke="#376A85" stroke-width="1.4"/>
-            <text x="663" y="241" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#376A85">KV cache</text>
-            <text x="663" y="257" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#376A85">32 steps</text>
+            <!-- KV Cache 32 steps (cleanly separated at x=752..820) -->
+            <rect x="752" y="222" width="68" height="48" rx="7" fill="#EBF4F9" stroke="#2F6686" stroke-width="1.5"/>
+            <text x="786" y="242" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="700" fill="#2F6686">KV cache</text>
+            <text x="786" y="259" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#2F6686">32 steps</text>
 
-            <!-- Animated K,V Write (dashed blue) & Past Read (solid blue) -->
-            <path d="M 616 226 L 626 226" stroke="#376A85" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arr-blue)" class="f2-kv-flow"/>
-            <text x="630" y="211" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#376A85">write K,V</text>
+            <!-- Clean write K,V arrow in open 44px corridor (ZERO overlap!) -->
+            <text x="729" y="211" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#2F6686">write</text>
+            <text x="729" y="223" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#2F6686">K, V</text>
+            <path d="M 708 232 L 749 232" stroke="#2F6686" stroke-width="1.7" stroke-dasharray="4 2.5" marker-end="url(#arr-blue)" class="f2-kv-flow"/>
 
-            <path d="M 663 272 L 663 283 L 624 283" fill="none" stroke="#376A85" stroke-width="1.6" marker-end="url(#arr-blue)" class="f2-kv-flow"/>
-            <text x="664" y="298" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#376A85">past</text>
+            <!-- Clean past K,V read arrow into RoPE attn (ZERO overlap!) -->
+            <path d="M 786 270 L 786 284 L 733 284" fill="none" stroke="#2F6686" stroke-width="1.7" marker-end="url(#arr-blue)" class="f2-kv-flow"/>
+            <text x="795" y="286" text-anchor="start" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#2F6686">past</text>
 
             <!-- RoPE -> Causal Attn -->
-            <path d="M 561 231 L 561 251" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
-            <rect x="472" y="254" width="148" height="46" rx="6" fill="#FFFAF8" stroke="#D7655D" stroke-width="1.1"/>
-            <text x="546" y="274" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#353230">RoPE → causal attn</text>
-            <text x="546" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.8" fill="#645D57">Add &amp; LayerNorm</text>
+            <path d="M 654 236 L 654 255" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+            <rect x="578" y="257" width="152" height="42" rx="6" fill="#FFFAF8" stroke="#C9735B" stroke-width="1.1"/>
+            <text x="654" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#231F1E">RoPE → Causal attn.</text>
+            <text x="654" y="291" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#5A5350">Add &amp; LayerNorm</text>
 
             <!-- FFN -->
-            <path d="M 546 300 L 546 312" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
-            <rect x="472" y="314" width="148" height="27" rx="6" fill="#FFFAF8" stroke="#D7655D" stroke-width="1.1"/>
-            <text x="546" y="332" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.2" fill="#353230">FFN · Add &amp; LN</text>
+            <path d="M 654 299 L 654 308" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+            <rect x="578" y="310" width="152" height="23" rx="5" fill="#FFFAF8" stroke="#C9735B" stroke-width="1.1"/>
+            <text x="654" y="325" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.2" fill="#231F1E">FFN · Add &amp; LayerNorm</text>
 
             <!-- Output head -->
-            <path d="M 570 348 L 570 364" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
-            <rect x="468" y="366" width="232" height="31" rx="7" fill="#FCE7D9" stroke="#C58B47" stroke-width="1.2"/>
-            <text x="584" y="386" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.8" font-weight="700" fill="#8C4E12">LN → LN → Linear → μₜ</text>
+            <path d="M 654 333 L 654 344" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+            <rect x="572" y="346" width="212" height="26" rx="6" fill="#FCE7D9" stroke="#C58B47" stroke-width="1.25"/>
+            <text x="678" y="363" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#8C4E12">
+              LN → LN → Linear →&#160;${M("μ", 14, 'font-weight="700" fill="#8C4E12"')}${SUB("t", 9.5)}
+            </text>
 
-            <path d="M 584 397 L 584 410" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
-            <text x="584" y="427" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#353230">PPO rollout: sample aₜ</text>
-
-            <!-- Arrow to Evaluation -->
-            <path d="M 714 232 L 729 232" stroke="#D7655D" stroke-width="2" marker-end="url(#arr-coral)" class="f2-flow"/>
+            <path d="M 654 372 L 654 380" stroke="#353230" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+            <text x="698" y="393" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#231F1E">
+              PPO rollout: sample&#160;${M("a", 14, 'font-weight="700"')}${SUB("t", 9.5)}
+            </text>
           </g>
 
-          <!-- ==================== STAGE 5: EVALUATOR PHASE (L_k AND C_k) ==================== -->
+          <!-- ==================== STAGE 5: EVALUATOR PHASE (SIDE-BY-SIDE L_k ∧ C_k) ==================== -->
           <g class="f2-stage" data-s="5">
-            <rect x="730" y="45" width="246" height="398" rx="12" fill="#FBF0EE" stroke="#D7655D" stroke-width="1.4"/>
-            <rect x="738" y="26" width="230" height="44" rx="10" fill="#D7655D"/>
-            <text x="853" y="53" text-anchor="middle" font-family="Georgia, serif" font-size="14.5" font-style="italic" font-weight="700" fill="#FFFFFF">Evaluation</text>
+            <rect x="848" y="70" width="292" height="330" rx="14" fill="#FCF1EF" stroke="#C95951" stroke-width="1.8"/>
+            <rect x="866" y="44" width="256" height="48" rx="24" fill="#D46058"/>
+            <text x="994" y="74" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-style="italic" font-weight="700" fill="#FFFFFF">Evaluator Phase</text>
 
-            <!-- L_k Window Feasibility -->
-            <rect x="742" y="88" width="222" height="114" rx="9" fill="#EFF4F8" stroke="#8EADC2" stroke-width="1.4"/>
-            <text x="853" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#376A85">Lₖ : window feasibility</text>
-            <text x="853" y="132" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.2" fill="#376A85">Recent 500 iterations</text>
-            <text x="802" y="170" text-anchor="middle" font-family="Georgia, serif" font-size="13.5" font-style="italic" fill="#1F2937">e<tspan dy="3" font-size="9.5">k</tspan><tspan dy="-3"> ≤ η</tspan><tspan dy="3" font-size="9.5">e</tspan></text>
-            <text x="904" y="170" text-anchor="middle" font-family="Georgia, serif" font-size="13.5" font-style="italic" fill="#1F2937">ℓ<tspan dy="3" font-size="9.5">k</tspan><tspan dy="-3"> ≥ η</tspan><tspan dy="3" font-size="9.5">ℓ</tspan></text>
-            <text x="853" y="191" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#526B7F">(ηₑ = 0.50, ηₗ = 0.85)</text>
+            <!-- Top subtitles above L_k and C_k boxes (exact Fig. 2 composition) -->
+            <text x="908" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-style="italic" font-weight="600" fill="#214E6E">Window of</text>
+            <text x="908" y="127" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-style="italic" font-weight="600" fill="#214E6E">500 iterations</text>
 
-            <!-- C_k One-Rollout Retention -->
-            <rect x="742" y="216" width="222" height="132" rx="9" fill="#EFF4F8" stroke="#8EADC2" stroke-width="1.4"/>
-            <text x="853" y="240" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#376A85">Cₖ : one-rollout retention</text>
-            <text x="853" y="259" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.2" fill="#376A85">vs. last accepted checkpoint</text>
-            <text x="853" y="291" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#1F2937">e<tspan dy="3" font-size="9">k|★</tspan><tspan dy="-3"> ≤ (1 + δ</tspan><tspan dy="3" font-size="9">e</tspan><tspan dy="-3">) e</tspan><tspan dy="-4" font-size="9">★</tspan></text>
-            <text x="853" y="317" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#1F2937">R<tspan dy="3" font-size="9">k|★</tspan><tspan dy="-3"> ≥ R</tspan><tspan dy="-4" font-size="9">★</tspan><tspan dy="4"> − δ</tspan><tspan dy="3" font-size="9">R</tspan><tspan dy="-3">|R</tspan><tspan dy="-4" font-size="9">★</tspan><tspan dy="4">|</tspan></text>
-            <text x="853" y="338" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#526B7F">(δ<tspan dy="2" font-size="8">e</tspan><tspan dy="-2"> = δ</tspan><tspan dy="2" font-size="8">R</tspan><tspan dy="-2"> = 5%)</tspan></text>
+            <text x="1054" y="112" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-style="italic" font-weight="600" fill="#214E6E">One-rollout</text>
+            <text x="1054" y="127" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-style="italic" font-weight="600" fill="#214E6E">retention comparison</text>
+
+            <!-- L_k Window Feasibility (Left Card) -->
+            <rect x="858" y="138" width="100" height="148" rx="9" fill="#EEF4F8" stroke="#6E99B8" stroke-width="1.5"/>
+            <text x="908" y="166" text-anchor="middle" fill="#183A54">${M("L", 18, 'font-weight="700"')}${SUB("k", 12)}</text>
+            <text x="908" y="186" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-style="italic" fill="#4A5D6C">Window</text>
+            <text x="908" y="200" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-style="italic" fill="#4A5D6C">feasibility</text>
+            <text x="908" y="232" text-anchor="middle" fill="#111827">${M("e", 17)}${SUB("k", 11.5)}${RM(" ≤ ", 16)}${M("η", 17)}${SUB("e", 11.5)}</text>
+            <text x="908" y="262" text-anchor="middle" fill="#111827">${M("ℓ", 17)}${SUB("k", 11.5)}${RM(" ≥ ", 16)}${M("η", 17)}${SUB("ℓ", 11.5)}</text>
+
+            <!-- Conjunction ∧ -->
+            <text x="968" y="226" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" font-weight="700" fill="#1F2937">∧</text>
+
+            <!-- C_k One-Rollout Retention (Right Card) -->
+            <rect x="978" y="138" width="152" height="148" rx="9" fill="#EEF4F8" stroke="#6E99B8" stroke-width="1.5"/>
+            <text x="1054" y="166" text-anchor="middle" fill="#183A54">${M("C", 18, 'font-weight="700"')}${SUB("k", 12)}</text>
+            <text x="1054" y="186" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-style="italic" fill="#4A5D6C">vs last accepted</text>
+            <text x="1054" y="200" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-style="italic" fill="#4A5D6C">checkpoint</text>
+            <text x="1054" y="232" text-anchor="middle" fill="#111827">
+              ${M("e", 15.5)}${SUB("k|★", 10)}${RM(" ≤ (1+", 14.5)}${M("δ", 15.5)}${SUB("e", 10)}${RM(")", 14.5)}${M("e", 15.5)}${SUP("★", 10.5)}
+            </text>
+            <text x="1054" y="262" text-anchor="middle" fill="#111827">
+              ${M("R", 15.5)}${SUB("k|★", 10)}${RM(" ≥ ", 14.5)}${M("R", 15.5)}${SUP("★", 10.5)}${RM("−", 14.5)}${M("δ", 15.5)}${SUB("R", 10)}${RM("|", 14.5)}${M("R", 15.5)}${SUP("★", 10.5)}${RM("|", 14.5)}
+            </text>
 
             <!-- Joint Gate Formula -->
-            <text x="853" y="380" text-anchor="middle" font-family="Georgia, serif" font-size="15.5" font-style="italic" font-weight="700" fill="#111827">S<tspan dy="3" font-size="10">k</tspan><tspan dy="-3"> = L</tspan><tspan dy="3" font-size="10">k</tspan><tspan dy="-3"> · C</tspan><tspan dy="3" font-size="10">k</tspan></text>
+            <text x="994" y="324" text-anchor="middle" fill="#111827">
+              ${M("S", 19, 'font-weight="700"')}${SUB("k", 12.5)}${RM(" = ", 18.5)}${M("L", 19, 'font-weight="700"')}${SUB("k", 12.5)}${RM(" · ", 18.5)}${M("C", 19, 'font-weight="700"')}${SUB("k", 12.5)}
+            </text>
 
             <!-- Pass / Fail Result Badges -->
             <g id="f2PassPill">
-              <rect x="744" y="396" width="102" height="34" rx="7" fill="#E5F1E0" stroke="#6AA45E" stroke-width="1.6"/>
-              <text x="795" y="418" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#2F5E2B">Pass: Sₖ = 1</text>
+              <rect x="862" y="346" width="124" height="38" rx="8" fill="#E3F1DD" stroke="#5A9A4E" stroke-width="1.8"/>
+              <text x="924" y="370" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#1F4A1C">
+                pass&#160;&#160;${M("S", 15.5, 'font-weight="700" fill="#1F4A1C"')}${SUB("k", 10.5)}&#160;=&#160;1
+              </text>
             </g>
             <g id="f2FailPill">
-              <rect x="860" y="396" width="102" height="34" rx="7" fill="#F5DCD7" stroke="#C35750" stroke-width="1.6"/>
-              <text x="911" y="418" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#943A36">Fail: Sₖ = 0</text>
+              <rect x="1000" y="346" width="126" height="38" rx="8" fill="#F6DDD8" stroke="#C35048" stroke-width="1.8"/>
+              <text x="1063" y="370" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#8B2D28">
+                fail&#160;&#160;${M("S", 15.5, 'font-weight="700" fill="#8B2D28"')}${SUB("k", 10.5)}&#160;=&#160;0
+              </text>
             </g>
           </g>
 
           <!-- ==================== STAGE 6: CHECKPOINT + SAVE / RESTORE LOOP ==================== -->
           <g class="f2-stage" data-s="6">
-            <!-- Pass/Fail Feedback Route -->
-            <path d="M 730 382 L 722 382 L 722 462 L 364 462 L 364 445" fill="none" stroke="#4B928A" stroke-width="2.1" marker-end="url(#arr-teal)" class="f2-flow"/>
-            <text x="548" y="456" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#2E6F68">Pass / fail flag → next boundary decision</text>
+            <!-- Pass/Fail Flag Teal Route -->
+            <path d="M 924 400 L 924 424 L 464 424 L 464 404" fill="none" stroke="#2A9D8F" stroke-width="2.6" marker-end="url(#arr-teal)" class="f2-flow"/>
+            <text x="582" y="418" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-style="italic" font-weight="700" fill="#1B5E56">Pass/Fail Flag</text>
 
             <!-- Accepted Checkpoint Golden Bar -->
-            <rect x="208" y="476" width="768" height="34" rx="8" fill="#FFF4D9" stroke="#C5A34C" stroke-width="1.5"/>
-            <text x="592" y="498" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.2" font-weight="700" fill="#78581D">Accepted Checkpoint: Actor, Critic, Optimizer, LR, Normalizers &amp; Accepted Ranges  (retain failed boundaries f⁻ for retry)</text>
+            <rect x="288" y="438" width="852" height="38" rx="9" fill="#FFF3D4" stroke="#C49F45" stroke-width="1.6"/>
+            <text x="714" y="462" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#6E4E12">
+              Accepted Checkpoint: Learning State and Accepted Ranges; retain failed boundaries&#160;&#160;${M("f", 15.5, 'font-weight="700" fill="#6E4E12"')}${SUB("k", 10.5)}${SUP("−", 10.5)}&#160;for retry
+            </text>
 
             <!-- Save Arrow (highlighted on PASS branch) -->
             <g id="f2SaveFlow">
-              <path d="M 795 443 L 795 474" stroke="#579658" stroke-width="2.5" marker-end="url(#arr-green)" class="f2-flow"/>
-              <text x="807" y="463" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#2F5E2B">Save</text>
+              <path d="M 940 400 L 940 434" stroke="#4E944F" stroke-width="2.8" marker-end="url(#arr-green)" class="f2-flow"/>
+              <text x="954" y="424" font-family="Inter, sans-serif" font-size="14" font-style="italic" font-weight="700" fill="#2A5826">save</text>
             </g>
 
             <!-- Restore Arrow (highlighted on FAIL branch) -->
             <g id="f2RestoreFlow">
-              <path d="M 294 476 L 294 445" stroke="#C35750" stroke-width="2.5" marker-end="url(#arr-red)" class="f2-flow"/>
-              <text x="282" y="464" text-anchor="end" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#943A36">Restore</text>
+              <path d="M 412 438 L 412 404" stroke="#C35048" stroke-width="2.8" marker-end="url(#arr-red)" class="f2-flow"/>
+              <text x="400" y="424" text-anchor="end" font-family="Inter, sans-serif" font-size="14" font-style="italic" font-weight="700" fill="#8B2D28">restore</text>
             </g>
           </g>
         </svg>
