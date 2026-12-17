@@ -130,7 +130,7 @@
   }
 
   /* ========================================================================
-     MODULE 4A: INTERACTIVE 7-DOMAIN PAIRWISE INTERACTION NETWORK & FIG. 4
+     MODULE 4A: INTERACTIVE 5-DOMAIN PAIRWISE INTERACTION NETWORK & RCS-AUC
      ======================================================================== */
   function initCompositionLab() {
     const svg = document.getElementById("interactionGraphSvg");
@@ -141,44 +141,62 @@
     const domainMap = {};
     DATA.domains.forEach(d => { domainMap[d.id] = d; });
 
-    // Circular positions for 5 interacting domains + 2 non-paired nodes in lower arc
-    const nodes = [
-      { id: "actuation",     x: 118, y: 92 },
-      { id: "com",           x: 282, y: 66 },
-      { id: "disturbance",   x: 374, y: 175 },
-      { id: "mass",          x: 274, y: 292 },
-      { id: "inertia",       x: 112, y: 256 },
-      { id: "contact",       x: 56,  y: 172 },
-      { id: "initial_state", x: 192, y: 330 }
-    ];
+    // Clean regular pentagon for the 5 paired diagnostic domains (Contact & Initial state excluded)
+    const cx = 215, cy = 178, rad = 122;
+    const pentOrder = ["actuation", "com", "disturbance", "mass", "inertia"];
+    const nodes = pentOrder.map((id, i) => {
+      const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+      return {
+        id,
+        idx: i,
+        x: Math.round(cx + Math.cos(ang) * rad),
+        y: Math.round(cy + Math.sin(ang) * rad)
+      };
+    });
     const pos = {};
     nodes.forEach(n => { pos[n.id] = n; });
 
     let selectedNode = "actuation";
     let selectedPairIdx = 0;
 
+    function isOuterEdge(idA, idB) {
+      const d = Math.abs(pos[idA].idx - pos[idB].idx);
+      return d === 1 || d === 4;
+    }
+
     function renderNetwork() {
       const edgesHtml = DATA.pairwiseInteractions.map((p, idx) => {
         const a = pos[p.a], b = pos[p.b];
+        if (!a || !b) return "";
         const isFacil = p.gain > 0;
-        const connected = !selectedNode || p.a === selectedNode || p.b === selectedNode;
+        const hasNodeInNet = selectedNode && !!pos[selectedNode];
+        const connected = !hasNodeInNet || p.a === selectedNode || p.b === selectedNode;
         const isActive = idx === selectedPairIdx;
         const stroke = isFacil ? "#2d8659" : "#b83b35";
-        const width = Math.max(1.6, Math.min(6.2, Math.abs(p.gain) / 5.2)) + (isActive ? 1.4 : 0);
+        const width = Math.max(1.8, Math.min(6.0, Math.abs(p.gain) / 5.2)) + (isActive ? 1.4 : 0);
         const opacity = connected ? (isActive ? 0.96 : 0.78) : 0.14;
         const dash = isFacil ? "" : `stroke-dasharray="5 3"`;
 
-        const mx = (a.x + b.x) / 2;
-        const my = (a.y + b.y) / 2;
+        // Place chord labels where chords are wide apart so pills never collide
+        let t = 0.5;
+        const outer = isOuterEdge(p.a, p.b);
+        if (!outer) {
+          if (hasNodeInNet && p.a === selectedNode) t = 0.42;
+          else if (hasNodeInNet && p.b === selectedNode) t = 0.58;
+          else t = 0.36;
+        }
+        const mx = a.x + (b.x - a.x) * t;
+        const my = a.y + (b.y - a.y) * t;
+        const showLabel = hasNodeInNet ? connected : (outer || isActive);
         return `
           <g class="net-edge" data-pair-idx="${idx}" style="cursor:pointer;">
             <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
                   stroke="${stroke}" stroke-width="${width}" stroke-opacity="${opacity}" ${dash} stroke-linecap="round"/>
             <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
                   stroke="transparent" stroke-width="14"/>
-            ${connected ? `
-              <rect x="${mx - 23}" y="${my - 9}" width="46" height="17" rx="4" fill="#ffffff" fill-opacity="0.92" stroke="${stroke}" stroke-width="0.9"/>
-              <text x="${mx}" y="${my + 3}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${stroke}">
+            ${showLabel ? `
+              <rect x="${mx - 23}" y="${my - 9}" width="46" height="18" rx="4" fill="#ffffff" fill-opacity="0.94" stroke="${stroke}" stroke-width="${isActive ? 1.4 : 0.9}"/>
+              <text x="${mx}" y="${my + 3.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${stroke}">
                 ${p.gain > 0 ? "+" : ""}${p.gain.toFixed(1)}
               </text>
             ` : ""}
@@ -189,21 +207,24 @@
       const nodesHtml = nodes.map(n => {
         const d = domainMap[n.id];
         const isSel = selectedNode === n.id;
-        const r = d.isCore ? 26 : 21;
+        const r = d.isCore ? 28 : 24;
+        const tagY = n.idx === 0 ? n.y - r - 8 : n.y + r + 13;
         return `
           <g class="net-node" data-node-id="${n.id}" style="cursor:pointer;">
             ${isSel ? `<circle cx="${n.x}" cy="${n.y}" r="${r + 6}" fill="none" stroke="${d.color}" stroke-width="2" stroke-dasharray="3 2"/>` : ""}
-            <circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${isSel ? d.color : "#ffffff"}" stroke="${d.color}" stroke-width="${d.isCore ? 3 : 2}"/>
-            <text x="${n.x}" y="${n.y + 3}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${d.isCore ? 10.5 : 9.5}" font-weight="700" fill="${isSel ? "#ffffff" : "#0f172a"}">
+            <circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${isSel ? d.color : "#ffffff"}" stroke="${d.color}" stroke-width="${d.isCore ? 3 : 2.2}"/>
+            <text x="${n.x}" y="${n.y + 3.5}" text-anchor="middle" font-family="Inter, sans-serif" font-size="${d.isCore ? 11 : 10}" font-weight="700" fill="${isSel ? "#ffffff" : "#0f172a"}">
               ${d.short}
             </text>
-            ${d.isCore ? `<text x="${n.x}" y="${n.y + r + 12}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700" fill="#1d4e89">CORE</text>` : ""}
+            ${d.isCore
+              ? `<text x="${n.x}" y="${tagY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700" fill="#1d4e89">CORE</text>`
+              : `<text x="${n.x}" y="${tagY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.0" font-weight="600" fill="#64748b">NON-CORE</text>`}
           </g>
         `;
       }).join("");
 
       svg.innerHTML = `
-        <rect x="0" y="0" width="430" height="368" fill="#fcfdff" rx="10"/>
+        <rect x="0" y="0" width="430" height="350" fill="#fcfdff" rx="10"/>
         ${edgesHtml}
         ${nodesHtml}
       `;

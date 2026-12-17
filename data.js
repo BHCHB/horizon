@@ -122,89 +122,119 @@ window.HORIZON_DATA = {
     }
   ],
 
-  // 7-Domain Projection Profiles for Interactive Lab 1 (aligned with Fig. 1, Fig. 3b CSV, Fig. 4a & Appendix Table 10)
-  // Axis order in sim_engine.js: 0:actuation, 1:mass, 2:com, 3:initial_state, 4:contact, 5:disturbance, 6:inertia
-  // Invariant for HORIZON (Core & Full): accepted[d] <= capability[d] on every axis;
-  // Failed markers & rejected candidate wedges strictly lie OUTSIDE the capability region.
-  radarModes: {
+  // Section 01 Radar Data — 100% strictly audited against Appendix Table 10 & Fig. 3b CSV (zero estimated polygons)
+  // Contiguous 7-axis order: [actuation, mass, com, disturbance] (4 Core) -> [contact, inertia, initial_state] (3 Non-Core)
+  radarCapability: {
     horizon_core: {
+      id: "horizon_core",
       label: "HORIZON (Core)",
-      badge: "4-Group Recoverable Curriculum (~45k updates)",
-      summary: "Expands the 4 Core groups (Actuation, Mass, COM, Disturbance) with full state rollback. Exceeds Full on all 4 Core isolated capabilities (Act 69.3 vs 63.4%, Mass 92.1 vs 87.3%, COM 71.1 vs 69.0%, Dist 68.0 vs 62.9%) and 7-group OOD-all (36.8 vs 28.1%), while retaining 91.0–94.5% on non-Core groups.",
-      accepted:   { actuation: 0.560, mass: 0.700, com: 0.540, disturbance: 0.590, contact: 0.179, inertia: 0.133, initial_state: 0.225 },
-      capability: { actuation: 0.693, mass: 0.921, com: 0.711, disturbance: 0.680, contact: 0.945, inertia: 0.910, initial_state: 0.920 },
-      oodSuccess: 36.8,
-      csAuc: 62.5,
-      baseErr: 0.106,
-      markers: [
-        { angleIdx: 0, r: 0.48, type: "success" },
-        { angleIdx: 1, r: 0.76, type: "success" },
-        { angleIdx: 2, r: 0.58, type: "success" },
-        { angleIdx: 3, r: 0.74, type: "success" },
-        { angleIdx: 4, r: 0.78, type: "success" },
-        { angleIdx: 5, r: 0.54, type: "success" },
-        { angleIdx: 6, r: 0.72, type: "success" },
-        // Failed / rejected candidate strictly OUTSIDE capability region on expanded Core axes (Actuation / Disturbance)
-        { angleIdx: 0, r: 0.87, type: "failed" },
-        { angleIdx: 5, r: 0.86, type: "failed" },
-        { angleIdx: 2, r: 0.86, type: "untested" }
-      ]
+      shortLabel: "HORIZON (Core)",
+      badge: "4-Group Core (~45k updates)",
+      color: "#2d8659",
+      fill: "rgba(45, 134, 89, 0.17)",
+      dash: [],
+      lineWidth: 2.4,
+      oodSuccess: 36.8, oodSd: 2.5,
+      csAuc: 62.5, csAucSd: 1.2,
+      baseErr: 0.106, baseErrSd: 0.002,
+      values: { actuation: 69.3, mass: 92.1, com: 71.1, disturbance: 68.0, contact: 94.5, inertia: 91.0, initial_state: 92.0 },
+      sd:     { actuation: 2.8,  mass: 1.1,  com: 1.8,  disturbance: 2.0,  contact: 0.8,  inertia: 1.1,  initial_state: 1.4  },
+      summary: "Expands only the 4 Core groups (Actuation, Mass, COM, Disturbance). Beats Full on all 4 Core axes (+5.9 / +4.8 / +2.1 / +5.1 pp) and 7-group OOD-all (36.8 vs. 28.1%), while retaining 91.0–94.5% isolated success on non-Core groups held at Base."
     },
     horizon_full: {
+      id: "horizon_full",
       label: "HORIZON (Full)",
-      badge: "All 7 Groups Expanded (~60k updates)",
-      summary: "Expands all 7 groups (exact Fig. 3b accepted reach vs. Appendix Table 10 capability). Stronger on isolated non-Core shifts (97.8–99.0%), but lower on all 4 Core axes (e.g., Act 63.4 vs 69.3%) and lower on 7-group OOD-all (28.1 vs 36.8%).",
-      accepted:   { actuation: 0.463, mass: 0.600, com: 0.428, disturbance: 0.547, contact: 0.683, inertia: 0.569, initial_state: 0.587 },
-      capability: { actuation: 0.634, mass: 0.873, com: 0.690, disturbance: 0.629, contact: 0.985, inertia: 0.978, initial_state: 0.990 },
-      oodSuccess: 28.1,
-      csAuc: 59.1,
-      baseErr: 0.127,
-      markers: [
-        { angleIdx: 3, r: 0.82, type: "success" },
-        { angleIdx: 4, r: 0.84, type: "success" },
-        { angleIdx: 6, r: 0.82, type: "success" },
-        { angleIdx: 1, r: 0.68, type: "success" },
-        // Failed strictly OUTSIDE capability on Actuation (0.634) & Disturbance (0.629)
-        { angleIdx: 0, r: 0.84, type: "failed" },
-        { angleIdx: 5, r: 0.83, type: "failed" },
-        { angleIdx: 2, r: 0.85, type: "untested" }
-      ]
+      shortLabel: "HORIZON (Full)",
+      badge: "All 7 Groups (~60k updates)",
+      color: "#1d4e89",
+      fill: "rgba(29, 78, 137, 0.14)",
+      dash: [],
+      lineWidth: 2.2,
+      oodSuccess: 28.1, oodSd: 1.8,
+      csAuc: 59.1, csAucSd: 0.4,
+      baseErr: 0.127, baseErrSd: 0.002,
+      values: { actuation: 63.4, mass: 87.3, com: 69.0, disturbance: 62.9, contact: 98.5, inertia: 97.8, initial_state: 99.0 },
+      sd:     { actuation: 2.5,  mass: 1.2,  com: 2.5,  disturbance: 1.2,  contact: 0.7,  inertia: 0.9,  initial_state: 0.5  },
+      summary: "Expands all 7 groups (~60k updates). Stronger on isolated non-Core shifts (97.8–99.0%), but trails Core on all 4 Core axes and drops 8.7 pp on joint 7-group OOD-all (28.1% vs. 36.8%)."
     },
-    no_rollback: {
-      label: "w/o Rollback",
-      badge: "Range Retraction Only (Learner State Retained)",
-      summary: "Retains HORIZON's gates, retraction, and α-retry (α=0.4), but disables checkpoint reload. Eroded gradient updates persist inside the learner, introducing forgetting inside accepted ranges, doubling Base error (0.215), and dropping OOD-all to 26.3%.",
-      accepted:   { actuation: 0.520, mass: 0.640, com: 0.500, disturbance: 0.560, contact: 0.179, inertia: 0.133, initial_state: 0.225 },
-      capability: { actuation: 0.480, mass: 0.720, com: 0.490, disturbance: 0.490, contact: 0.740, inertia: 0.720, initial_state: 0.760 },
-      oodSuccess: 26.3,
-      csAuc: 60.4,
-      baseErr: 0.215,
-      markers: [
-        { angleIdx: 0, r: 0.36, type: "forgetting" },
-        { angleIdx: 2, r: 0.34, type: "forgetting" },
-        { angleIdx: 5, r: 0.38, type: "forgetting" },
-        { angleIdx: 0, r: 0.78, type: "failed" },
-        { angleIdx: 5, r: 0.78, type: "failed" },
-        { angleIdx: 1, r: 0.54, type: "success" }
-      ]
+    gram: {
+      id: "gram",
+      label: "GRAM",
+      shortLabel: "GRAM",
+      badge: "Policy Adaptation (~45k updates)",
+      color: "#c98a1e",
+      fill: "rgba(201, 138, 30, 0.12)",
+      dash: [6, 3],
+      lineWidth: 2.0,
+      oodSuccess: 22.7, oodSd: 1.1,
+      csAuc: 34.3, csAucSd: 0.9,
+      baseErr: 0.407, baseErrSd: 0.004,
+      values: { actuation: 60.7, mass: 69.4, com: 51.0, disturbance: 37.9, contact: 70.0, inertia: 71.2, initial_state: 70.0 },
+      sd:     { actuation: 1.3,  mass: 2.0,  com: 1.0,  disturbance: 0.2,  contact: 1.4,  inertia: 1.7,  initial_state: 1.8  },
+      summary: "Strongest non-HORIZON baseline on OOD-all (22.7%), but trails HORIZON (Core) across every single group—especially Disturbance (37.9 vs. 68.0%) and Mass (69.4 vs. 92.1%)—with high Base error (0.407 m/s)."
     },
-    direct_wide: {
-      label: "Direct-Wide DR",
-      badge: "Max Core Search Limits from Update 0",
-      summary: "Trains directly at the maximum search-limit intervals (1.0) of the 4 Core groups from update 0. Broad exposure without recoverable progression yields poor joint capability (10.3% OOD-all) despite low Base error (0.079).",
-      accepted:   { actuation: 1.000, mass: 1.000, com: 1.000, disturbance: 1.000, contact: 0.179, inertia: 0.133, initial_state: 0.225 },
-      capability: { actuation: 0.340, mass: 0.460, com: 0.360, disturbance: 0.320, contact: 0.600, inertia: 0.620, initial_state: 0.640 },
-      oodSuccess: 10.3,
-      csAuc: 44.9,
-      baseErr: 0.079,
-      markers: [
-        { angleIdx: 0, r: 0.78, type: "failed" },
-        { angleIdx: 1, r: 0.82, type: "failed" },
-        { angleIdx: 2, r: 0.76, type: "failed" },
-        { angleIdx: 5, r: 0.78, type: "failed" },
-        { angleIdx: 0, r: 0.20, type: "success" },
-        { angleIdx: 4, r: 0.46, type: "success" }
-      ]
+    distillation: {
+      id: "distillation",
+      label: "Multi-expert distill.",
+      shortLabel: "Distillation",
+      badge: "7 Teachers → 1 Student (~135k)",
+      color: "#7c5295",
+      fill: "rgba(124, 82, 149, 0.12)",
+      dash: [4, 3],
+      lineWidth: 2.0,
+      oodSuccess: 16.5, oodSd: 1.2,
+      csAuc: 45.3, csAucSd: 1.5,
+      baseErr: 0.233, baseErrSd: 0.004,
+      values: { actuation: 45.4, mass: 53.9, com: 49.1, disturbance: 26.4, contact: 78.0, inertia: 81.4, initial_state: 80.9 },
+      sd:     { actuation: 2.2,  mass: 1.7,  com: 1.2,  disturbance: 2.1,  contact: 2.0,  inertia: 1.0,  initial_state: 1.5  },
+      summary: "Distills seven single-domain HORIZON teachers (~135k total updates) into one student, yet falls far short on Core axes (Disturbance 26.4%, Actuation 45.4%) and joint OOD-all (16.5%)."
+    },
+    active_dr: {
+      id: "active_dr",
+      label: "HORIZON + Active-DR",
+      shortLabel: "Active-DR",
+      badge: "Active-DR Sampler (~45k updates)",
+      color: "#b83b35",
+      fill: "rgba(184, 59, 53, 0.11)",
+      dash: [3, 3],
+      lineWidth: 1.9,
+      oodSuccess: 14.7, oodSd: 0.7,
+      csAuc: 28.7, csAucSd: 0.4,
+      baseErr: 0.362, baseErrSd: 0.003,
+      values: { actuation: 50.0, mass: 47.8, com: 34.9, disturbance: 9.4, contact: 54.7, inertia: 57.6, initial_state: 54.7 },
+      sd:     { actuation: 2.1,  mass: 2.3,  com: 0.4,  disturbance: 1.3,  contact: 1.1,  inertia: 0.6,  initial_state: 2.4  },
+      summary: "Replaces uniform sampling inside HORIZON with an Active-DR sampler, collapsing Disturbance capability to 9.4% and joint OOD-all to 14.7%."
+    }
+  },
+
+  // Exact Figure 3b CSV: accepted training-range coverage (% of [Base, Search Limit]) for the 7-group run
+  radarReach: {
+    transformer: {
+      id: "transformer",
+      label: "HORIZON (Full · Transformer)",
+      color: "#1d4e89",
+      fill: "rgba(29, 78, 137, 0.19)",
+      dash: [],
+      lineWidth: 2.3,
+      values: { actuation: 46.26, mass: 60.03, com: 42.80, disturbance: 54.73, contact: 68.30, inertia: 56.91, initial_state: 58.74 }
+    },
+    mlp: {
+      id: "mlp",
+      label: "MLP Curriculum (Full)",
+      color: "#7c5295",
+      fill: "rgba(124, 82, 149, 0.10)",
+      dash: [5, 3],
+      lineWidth: 2.0,
+      values: { actuation: 30.01, mass: 66.51, com: 14.49, disturbance: 13.69, contact: 55.29, inertia: 63.33, initial_state: 50.75 }
+    },
+    base: {
+      id: "base",
+      label: "Base-DR (Initial Ranges)",
+      color: "#64748b",
+      fill: "rgba(100, 116, 139, 0.22)",
+      dash: [],
+      lineWidth: 1.5,
+      values: { actuation: 4.06, mass: 3.45, com: 3.00, disturbance: 4.00, contact: 17.93, inertia: 13.33, initial_state: 22.50 }
     }
   },
 

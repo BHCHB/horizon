@@ -156,21 +156,19 @@
       </div>
 
       <p class="editorial-lead">
-        Training over wider physical intervals does not automatically produce stronger closed-loop control. Switch between policies below to compare the <strong>accepted training domain</strong> against the <strong>evaluated control capability envelope</strong>, and sweep the shared evaluation severity $s \in [0, 1]$ to inspect the exact interpolated physical bounds across all seven groups.
+        Training over wider physical intervals does not automatically produce stronger closed-loop control. Inspect the exact <strong>7-group isolated control capability</strong> (Appendix Table 10) separately from <strong>accepted training-range reach</strong> (Figure 3b), and sweep the shared evaluation severity $s \in [0, 1]$ to read the exact interpolated physical bounds across all seven groups (Appendix Table 8).
       </p>
 
       <div class="fig-frame">
         <div class="fig-head">
           <div>
-            <div class="fig-title">Interactive 7-Group Projection &amp; Common-Severity Sweep</div>
-            <div class="fig-sub">Accepted reach (Fig. 3b) ≤ isolated capability (Appendix Table 10) · Rejected proposals lie strictly outside capability</div>
+            <div class="fig-title">Interactive 7-Group Capability &amp; Range-Reach Explorer</div>
+            <div class="fig-sub" id="radarFigSub">Appendix Table 10 isolated OOD success (%) · 4 contiguous Core axes (right) vs. 3 non-Core axes (left)</div>
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
-            <div class="pill-group" role="tablist" aria-label="Policy mode">
-              <button class="pg-btn active" data-radar-mode="horizon_core">HORIZON (Core)</button>
-              <button class="pg-btn" data-radar-mode="horizon_full">HORIZON (Full)</button>
-              <button class="pg-btn" data-radar-mode="no_rollback">w/o Rollback</button>
-              <button class="pg-btn" data-radar-mode="direct_wide">Direct-Wide</button>
+            <div class="pill-group" role="tablist" aria-label="Radar metric view">
+              <button class="pg-btn active" data-radar-view="capability">Control Capability (Table 10)</button>
+              <button class="pg-btn" data-radar-view="reach">Accepted Range Reach (Fig. 3b)</button>
             </div>
           </div>
         </div>
@@ -178,18 +176,20 @@
         <div class="fig-body">
           <div class="radar-grid">
             <div>
-              <div class="canvas-box">
-                <canvas id="radarCanvas"></canvas>
-                <div class="legend-strip">
-                  <span class="legend-item"><span class="swatch" style="background:rgba(21,70,110,0.32);border:1.5px solid #15466e;"></span> Accepted domain</span>
-                  <span class="legend-item"><span class="swatch" style="background:rgba(45,134,89,0.26);border:1.5px solid #2d8659;"></span> Capability region</span>
-                  <span class="legend-item"><span style="display:inline-block;width:14px;border-top:2px dashed #c4841d;"></span> Eval sweep $s$</span>
-                  <span class="legend-item"><span class="swatch" style="background:#2d8659;border-radius:50%;"></span> Success</span>
-                  <span class="legend-item"><span style="color:#6e4b8a;font-weight:700;">✕</span> Forgetting</span>
-                  <span class="legend-item"><span style="color:#b83b35;font-weight:700;">✕</span> Failed</span>
+              <div id="radarOverlayBar" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                <span style="font-size:0.75rem;font-weight:600;color:var(--ink-muted);">Compare overlay (Appendix Table 10):</span>
+                <div class="pill-group" role="tablist" aria-label="Comparison baseline">
+                  <button class="pg-btn active" data-cap-compare="core_full">Core vs. Full</button>
+                  <button class="pg-btn" data-cap-compare="gram">+ GRAM</button>
+                  <button class="pg-btn" data-cap-compare="distillation">+ Distill</button>
+                  <button class="pg-btn" data-cap-compare="active_dr">+ Active-DR</button>
                 </div>
               </div>
-              <p class="interactive-hint"><strong>Interactive.</strong> Toggle policies above and drag $s$ to inspect Base ($s=0$) through full 7-group OOD-all ($s=1$).</p>
+              <div class="canvas-box">
+                <canvas id="radarCanvas"></canvas>
+                <div class="legend-strip" id="radarLegendStrip"></div>
+              </div>
+              <p class="interactive-hint" id="radarHint"><strong>Interactive.</strong> Hover any axis on the radar to inspect exact mean ± SD values from Appendix Table 10; switch tabs above to view measured accepted training reach (Fig. 3b) without mixing units.</p>
             </div>
 
             <div>
@@ -213,7 +213,7 @@
               <div style="border:1px solid var(--border-subtle);border-radius:8px;overflow:hidden;">
                 <table class="param-table">
                   <thead>
-                    <tr><th>Group</th><th>Role</th><th>Parameter</th><th>Interval at $s$</th></tr>
+                    <tr><th>Group</th><th>Core Role</th><th>Parameter</th><th>Interval at $s$</th></tr>
                   </thead>
                   <tbody id="severityParamBody"></tbody>
                 </table>
@@ -482,23 +482,23 @@
           All seven physical groups act through the same closed-loop controller. Pairwise curriculum diagnostics expose dramatic <strong>partner-dependent interactions</strong>: pairing <em>Actuation + COM</em> facilitates reach by <strong>+33.21 pp</strong> (+13.35 pp isolated success), whereas <em>Actuation + Inertia</em> interferes by <strong>−24.02 pp</strong>—even though <em>Disturbance + Inertia</em> facilitates (+7.85 pp). Consequently, the four-group <strong>Core</strong> (Actuation, Mass, Disturbance, COM) beats seven-group <strong>Full</strong> on <strong>57 of 91</strong> joint OOD combinations, with its advantage widening monotonically as more groups shift together.
         </p>
 
-        <!-- Interactive Lab 3: Network + Fig 4 -->
+        <!-- Interactive Lab 3: Pairwise Interaction Network & Sensitivity Diagnostics -->
         <div class="fig-frame" style="margin-bottom:18px;">
           <div class="fig-head">
             <div>
-              <div class="fig-title">Interactive 7-Domain Pairwise Interaction Network &amp; Sensitivity Diagnostics (Fig. 4)</div>
-              <div class="fig-sub">Click any domain node or edge to trace facilitation (+) vs. interference (−)</div>
+              <div class="fig-title">Interactive Pairwise Interaction Network &amp; Sensitivity Diagnostics</div>
+              <div class="fig-sub">Click any domain node or edge across the 5 paired diagnostic groups to trace facilitation (+) vs. interference (−)</div>
             </div>
             <div class="pill-group">
-              <button class="pg-btn active" data-comp-view="pairs">Pairwise Gain F (Fig. 4b)</button>
-              <button class="pg-btn" data-comp-view="rcs">Base-DR RCS-AUC (Fig. 4a)</button>
+              <button class="pg-btn active" data-comp-view="pairs">Pairwise Gain F</button>
+              <button class="pg-btn" data-comp-view="rcs">Base-DR RCS-AUC</button>
             </div>
           </div>
           <div class="fig-body">
             <div class="comp-grid">
               <div>
                 <div style="border:1px solid var(--border-subtle);border-radius:8px;overflow:hidden;">
-                  <svg id="interactionGraphSvg" viewBox="0 0 430 368" style="width:100%;height:auto;display:block;"></svg>
+                  <svg id="interactionGraphSvg" viewBox="0 0 430 350" style="width:100%;height:auto;display:block;"></svg>
                 </div>
                 <div class="interaction-callout" id="interactionCallout"></div>
               </div>
@@ -508,7 +508,7 @@
             </div>
 
             <details class="values-disclosure">
-              <summary>Values as a table (Fig. 4a RCS-AUC &amp; Appendix Table 16: Pairwise Joint %, F, O)</summary>
+              <summary>Values as a table (Base-DR RCS-AUC &amp; Appendix Table 16: Pairwise Joint %, F, O)</summary>
               <div class="two-col" style="margin-top:8px;">
                 <table class="values-table">
                   <thead><tr><th>Domain Group</th><th>Base-DR RCS-AUC</th><th>Core Isol. (%)</th><th>Full Isol. (%)</th></tr></thead>
