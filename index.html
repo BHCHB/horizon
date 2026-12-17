@@ -730,40 +730,38 @@ link_inertial_scaling:   Derived consistently from scaled geometry across parall
         To verify that simulation robustness translates to physical hardware, we deploy the fixed-weight policy zero-shot on a <strong>Unitree Go2</strong> without privileged labels or online optimization. Across <strong>120 repeated 20-second trials</strong> (5 s balance + 15 s commanded walking), HORIZON maintains balance in <strong>57/60</strong> and completes locomotion in <strong>49/60</strong> trials, compared with <strong>31/60</strong> balance and <strong>0/60</strong> locomotion for Base-DR.
       </p>
 
-      <!-- Swiss Video + Chapter Index (1080p Silent Re-spliced Footage — Zero Music/Narration) -->
+      <!-- Swiss Video + Chapter Index (Trimmed from Original Demo Footage — Silent, Zero Music/Narration) -->
       <div class="sgs-video-grid">
         <div class="video-frame">
-          <video id="horizonVideo" controls muted playsinline preload="metadata" poster="assets/media/poster_1080p.jpg">
-            <source src="assets/media/HORIZON_1080p_silent.mp4" type="video/mp4" />
+          <video id="horizonVideo" controls muted playsinline preload="metadata" poster="assets/media/poster_demo.jpg">
+            <source src="assets/media/HORIZON_demo_silent.mp4" type="video/mp4" />
             Your browser does not support HTML5 video playback.
           </video>
         </div>
 
         <div class="swiss-chapters" id="swissChapters">
           <div>
-            <div class="ch-group-head"><span>Simulation OOD (1080p · Silent)</span><span>Isaac Lab</span></div>
+            <div class="ch-group-head"><span>Simulation Evaluation (Silent)</span><span>Isaac Lab</span></div>
             <div class="ch-list">
-              <button class="ch-item active" data-seek="0">01 Extreme Long Calf (0:00)</button>
-              <button class="ch-item" data-seek="10">02 Extreme Short Calf (0:10)</button>
-              <button class="ch-item" data-seek="20">03 250 N Impulse (0:20)</button>
+              <button class="ch-item active" data-seek="0">01 Zero-Shot Multiple Robots (0:00)</button>
+              <button class="ch-item" data-seek="7.8">02 Extreme Short Calf (0:08)</button>
+              <button class="ch-item" data-seek="14.6">03 Extreme Long Calf (0:15)</button>
+              <button class="ch-item" data-seek="20.2">04 250 N High-Freq Disturbance (0:20)</button>
             </div>
           </div>
 
           <div>
-            <div class="ch-group-head"><span>Unitree Go2 Hardware (1080p · Silent)</span><span>Fixed Weights</span></div>
+            <div class="ch-group-head"><span>Unitree Go2 Hardware (Silent)</span><span>Fixed Weights</span></div>
             <div class="ch-list">
-              <button class="ch-item" data-seek="26.23">04 Dynamic Load vs Base (0:26)</button>
-              <button class="ch-item" data-seek="35.43">05 Front Knee Lock vs Base (0:35)</button>
-              <button class="ch-item" data-seek="47.27">06 Hind Knee Lock (0:47)</button>
-              <button class="ch-item" data-seek="57.13">07 Four-Leg Stilts vs Base (0:57)</button>
-              <button class="ch-item" data-seek="77.13">08 Rear-Leg Stilts vs Base (1:17)</button>
-              <button class="ch-item" data-seek="91.67">09 Stilts + Dual Load (1:31)</button>
+              <button class="ch-item" data-seek="27.5">05 Dynamic Load vs Base (0:28)</button>
+              <button class="ch-item" data-seek="34.2">06 Dynamic Load: 5 kg &amp; 3 kg (0:34)</button>
+              <button class="ch-item" data-seek="44.0">07 Front Knee Lock vs Base (0:44)</button>
+              <button class="ch-item" data-seek="52.8">08 Rear Knee Lock (0:53)</button>
+              <button class="ch-item" data-seek="59.5">09 Four-Leg Stilts vs Base (1:00)</button>
+              <button class="ch-item" data-seek="72.8">10 Rear-Leg Stilts vs Base (1:13)</button>
+              <button class="ch-item" data-seek="84.6">11 Stilts + Single Dynamic Load (1:25)</button>
+              <button class="ch-item" data-seek="95.7">12 Stilts + Dual Load, 8 kg (1:36)</button>
             </div>
-          </div>
-
-          <div style="border-top:1px solid var(--border-subtle);padding-top:12px;">
-            <div style="font-size:0.78rem;font-weight:650;color:var(--ink);margin-bottom:8px;">Repeated-Trial Breakdown (120 Trials)</div>
-            <div id="hwBreakdownContainer"></div>
           </div>
         </div>
       </div>

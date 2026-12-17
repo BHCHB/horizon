@@ -758,37 +758,11 @@
     renderTable();
   }
 
-  /* ========================================================================
-     MODULE 6: QUANTITATIVE 120-TRIAL HARDWARE BREAKDOWN
-     ======================================================================== */
-  function initHardwareBreakdown() {
-    const container = document.getElementById("hwBreakdownContainer");
-    if (!container) return;
-
-    container.innerHTML = DATA.hardwareTrials.conditions.map(c => {
-      const pct = (c.horizonSuccess / c.total) * 100;
-      const col = pct === 100 ? "#2d8659" : (pct >= 70 ? "#1d4e89" : "#c98a1e");
-      return `
-        <div class="hw-cond-item">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;">
-            <strong style="font-size:0.86rem;color:#0f172a;">${c.name}</strong>
-            <span class="mono" style="font-size:0.8rem;font-weight:700;color:${col};">HORIZON ${c.horizonSuccess}/${c.total} <span style="color:#94a3b8;font-weight:500;">(Base-DR 0/15)</span></span>
-          </div>
-          <div style="height:10px;background:#e8eef5;border-radius:999px;overflow:hidden;margin-bottom:5px;">
-            <div style="height:100%;width:${pct}%;background:${col};border-radius:999px;"></div>
-          </div>
-          <div style="font-size:0.77rem;color:#64748b;">${c.failureDetail}</div>
-        </div>
-      `;
-    }).join("");
-  }
-
   window.addEventListener("DOMContentLoaded", () => {
     initTable1();
     initRangeReach();
     initCompositionLab();
     initCoreVsFullScaling();
     initBenchmarks();
-    initHardwareBreakdown();
   });
 })();
