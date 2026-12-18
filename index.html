@@ -364,29 +364,70 @@
           <div class="fig-head">
             <div>
               <div class="fig-title">Table 1 · Matched Component Isolation &amp; Restoration Continuations (%)</div>
-              <div class="fig-sub">Matched continuation ranges &amp; PPO update budgets isolate each component</div>
-            </div>
-            <div class="pill-group">
-              <button class="pg-btn active" data-t1-filter="all">All (5)</button>
-              <button class="pg-btn" data-t1-filter="gate">Gates (L<sub>k</sub>, C<sub>k</sub>)</button>
-              <button class="pg-btn" data-t1-filter="restoration">State Restoration</button>
+              <div class="fig-sub">Matched continuation ranges &amp; PPO update budgets isolate $C_k$, $L_k$, and full learning-state restoration</div>
             </div>
           </div>
           <div class="fig-body">
-            <div class="ablation-list" id="table1Container"></div>
+            <div class="data-table-wrap" style="margin-top:0;">
+              <table class="data-table t1-table">
+                <thead>
+                  <tr>
+                    <th>Component / Failure Case</th>
+                    <th>Evaluation Metric</th>
+                    <th>With / Restore ↑</th>
+                    <th>Without / Range-only</th>
+                    <th style="text-align:right;">Gain</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>$C_k$ retention gate</strong></td>
+                    <td class="t1-metric">Base success (%)</td>
+                    <td class="mono"><span class="t1-val"><strong>96.93 ± 1.23</strong><span class="t1-bar"><span style="width:96.93%"></span></span></span></td>
+                    <td class="mono t1-muted">87.56 ± 1.91</td>
+                    <td style="text-align:right;"><span class="delta-badge">+9.37 pp</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>$L_k$ feasibility</strong> <span class="t1-note">(latest accepted)</span></td>
+                    <td class="t1-metric">4-group new-support (%)</td>
+                    <td class="mono"><span class="t1-val"><strong>77.11 ± 0.79</strong><span class="t1-bar"><span style="width:77.11%"></span></span></span></td>
+                    <td class="mono t1-muted">63.09 ± 1.95</td>
+                    <td style="text-align:right;"><span class="delta-badge">+14.02 pp</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>$L_k$ feasibility</strong> <span class="t1-note">(budget endpoint)</span></td>
+                    <td class="t1-metric">4-group new-support (%)</td>
+                    <td class="mono"><span class="t1-val"><strong>77.38 ± 1.11</strong><span class="t1-bar"><span style="width:77.38%"></span></span></span></td>
+                    <td class="mono t1-muted">58.11 ± 1.76</td>
+                    <td style="text-align:right;"><span class="delta-badge">+19.27 pp</span></td>
+                  </tr>
+                  <tr class="t1-divider-row">
+                    <td><strong>Actuation P1</strong> <span class="t1-note">(collapse)</span></td>
+                    <td class="t1-metric">Endpoint CS-AUC (%)</td>
+                    <td class="mono"><span class="t1-val"><strong>70.62</strong><span class="t1-bar"><span style="width:70.62%"></span></span></span></td>
+                    <td class="mono t1-muted">63.02</td>
+                    <td style="text-align:right;"><span class="delta-badge">+7.60 pp</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Disturbance P2</strong> <span class="t1-note">(no collapse)</span></td>
+                    <td class="t1-metric">Endpoint CS-AUC (%)</td>
+                    <td class="mono"><span class="t1-val"><strong>80.62</strong><span class="t1-bar"><span style="width:80.62%"></span></span></span></td>
+                    <td class="mono t1-muted">75.41</td>
+                    <td style="text-align:right;"><span class="delta-badge">+5.21 pp</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
 
-            <div class="interaction-callout" style="margin-top:14px;">
-              <strong>Extended Failure Evidence (11 Events, P1–P11 · Table 18):</strong> Across all 11 eligible parent failure events, restoring learning state improves endpoint CS-AUC in <strong>9 of 11</strong> cases with a mean event-level difference of <strong class="mono">+2.47 ± 2.73 pp</strong> (7 collapse events: <span class="mono">+2.49 ± 3.20 pp</span>, 5/7 positive; 4 non-collapse events: <span class="mono">+2.45 ± 2.11 pp</span>, 4/4 positive; includes negative cases P5 <span class="mono">−0.38 pp</span> and P10 <span class="mono">−2.09 pp</span>).
+            <div class="t1-footnote">
+              <strong>11-Event Restoration (P1–P11, Table 18):</strong> Restoring learning state beats range-only retraction in <strong>9/11</strong> eligible failure events (mean <span class="mono"><strong>+2.47 ± 2.73 pp</strong></span>; 7 collapse <span class="mono">+2.49 ± 3.20</span>, 4 non-collapse <span class="mono">+2.45 ± 2.11</span>; negative cases P5 <span class="mono">−0.38</span>, P10 <span class="mono">−2.09</span>).
             </div>
 
             <details class="values-disclosure">
-              <summary>Values as a table (Paper Table 1 + Appendix Tables 14, 17 &amp; 18)</summary>
+              <summary>Extended diagnostics (Appendix Tables 14, 17 &amp; 18: Immediate Base, P1–P11 &amp; 1,503-phase trace)</summary>
               <table class="values-table">
-                <thead><tr><th>Component / Failure Case</th><th>Evaluation</th><th>With / Restore</th><th>Without / Range-only</th><th>Delta</th></tr></thead>
+                <thead><tr><th>Condition / Study</th><th>Evaluation</th><th>With / Restore</th><th>Without / Range-only</th><th>Delta</th></tr></thead>
                 <tbody>
-                  <tr><td>$C_k$ retention</td><td>Base success (%)</td><td class="mono"><strong>96.93 ± 1.23</strong></td><td class="mono">87.56 ± 1.91</td><td class="mono" style="color:var(--emerald);">+9.37 pp</td></tr>
-                  <tr><td>$L_k$ feasibility</td><td>Four-group success, latest accepted (%)</td><td class="mono"><strong>77.11 ± 0.79</strong></td><td class="mono">63.09 ± 1.95</td><td class="mono" style="color:var(--emerald);">+14.02 pp</td></tr>
-                  <tr><td>$L_k$ feasibility</td><td>Four-group success, budget endpoint (%)</td><td class="mono"><strong>77.38 ± 1.11</strong></td><td class="mono">58.11 ± 1.76</td><td class="mono" style="color:var(--emerald);">+19.27 pp</td></tr>
                   <tr><td>Actuation P1 (collapse)</td><td>Immediate / Endpoint Base (%)</td><td class="mono"><strong>98.11 / 97.95 ± 0.40</strong></td><td class="mono">2.87 / 86.70 ± 1.01</td><td class="mono" style="color:var(--emerald);">+11.25 pp end</td></tr>
                   <tr><td>Actuation P1 (collapse)</td><td>Immediate / Endpoint CS-AUC (%)</td><td class="mono"><strong>75.68 / 70.62 ± 0.40</strong></td><td class="mono">1.05 / 63.02 ± 0.93</td><td class="mono" style="color:var(--emerald);">+7.60 pp end</td></tr>
                   <tr><td>Disturbance P2 (no collapse)</td><td>Immediate / Endpoint Base (%)</td><td class="mono"><strong>98.77 / 97.85 ± 0.48</strong></td><td class="mono">92.72 / 88.57 ± 0.93</td><td class="mono" style="color:var(--emerald);">+9.28 pp end</td></tr>

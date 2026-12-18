@@ -26,60 +26,7 @@
   }
 
   /* ========================================================================
-     MODULE 3A: TABLE 1 MATCHED MECHANISM ABLATIONS
-     ======================================================================== */
-  function initTable1() {
-    const container = document.getElementById("table1Container");
-    if (!container) return;
-    const filterBtns = document.querySelectorAll("[data-t1-filter]");
-    let currentFilter = "all";
-
-    const render = () => {
-      const rows = DATA.table1.filter(r => currentFilter === "all" || r.group === currentFilter);
-      container.innerHTML = rows.map(r => {
-        const wText = r.withSd !== null ? `${r.withMean.toFixed(2)} ± ${r.withSd.toFixed(2)}` : `${r.withMean.toFixed(2)}`;
-        const woText = r.withoutSd !== null ? `${r.withoutMean.toFixed(2)} ± ${r.withoutSd.toFixed(2)}` : `${r.withoutMean.toFixed(2)}`;
-        return `
-          <div class="ablation-row">
-            <div class="ablation-head">
-              <div>
-                <div class="ablation-name">${r.component}</div>
-                <div style="font-size:0.74rem;color:#64748b;">Metric: ${r.evaluation}</div>
-              </div>
-              <span class="delta-badge">${r.delta}</span>
-            </div>
-            <div class="bar-pair">
-              <div class="bar-line">
-                <span style="font-weight:600;color:#1d4e89;">${r.withLabel}</span>
-                <div class="bar-track"><div class="bar-fill with" style="width:${r.withMean}%"></div></div>
-                <span class="mono" style="text-align:right;font-weight:700;color:#0f172a;">${wText}</span>
-              </div>
-              <div class="bar-line">
-                <span style="color:#64748b;">${r.withoutLabel}</span>
-                <div class="bar-track"><div class="bar-fill without" style="width:${r.withoutMean}%"></div></div>
-                <span class="mono" style="text-align:right;color:#475569;">${woText}</span>
-              </div>
-            </div>
-            <div class="ablation-note">${r.insight}</div>
-          </div>
-        `;
-      }).join("");
-    };
-
-    filterBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        filterBtns.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.dataset.t1Filter;
-        render();
-      });
-    });
-
-    render();
-  }
-
-  /* ========================================================================
-     MODULE 3B: RANGE REACH COMPARATOR (Base vs MLP vs Transformer, Fig. 3b)
+     MODULE 3: RANGE REACH COMPARATOR (Base vs MLP vs Transformer, Fig. 3b)
      ======================================================================== */
   function initRangeReach() {
     const container = document.getElementById("rangeReachContainer");
@@ -719,7 +666,6 @@
   }
 
   window.addEventListener("DOMContentLoaded", () => {
-    initTable1();
     initRangeReach();
     initCompositionLab();
     initCoreVsFullScaling();

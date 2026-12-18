@@ -988,48 +988,44 @@ input[type="range"]::-webkit-slider-thumb {
   align-items: start;
 }
 
-.ablation-list { display: flex; flex-direction: column; gap: 12px; }
-.ablation-row {
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 12px 14px;
-  background: #fafbfd;
-}
-.ablation-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.ablation-name { font-weight: 650; font-size: 0.86rem; color: var(--ink); }
-.delta-badge {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 5px;
-  background: var(--emerald-soft);
-  color: var(--emerald);
-}
-.bar-pair { display: flex; flex-direction: column; gap: 6px; }
-.bar-line {
-  display: grid;
-  grid-template-columns: 128px 1fr 82px;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.77rem;
-}
-.bar-track {
-  height: 10px;
+.t1-table tbody tr { cursor: default; }
+.t1-table td { padding: 8px 12px; }
+.t1-table .t1-divider-row td { border-top: 1.5px solid var(--border); }
+.t1-table .t1-note { font-size: 0.76rem; color: var(--ink-muted); font-weight: 400; }
+.t1-table .t1-metric { font-size: 0.79rem; color: var(--ink-muted); }
+.t1-table .t1-muted { color: #64748b; }
+.t1-val { display: inline-flex; align-items: center; gap: 9px; color: var(--navy); }
+.t1-bar {
+  display: inline-block;
+  width: 56px;
+  height: 6px;
   background: #e6edf5;
   border-radius: 999px;
   overflow: hidden;
+  vertical-align: middle;
 }
-.bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
-.bar-fill.with { background: var(--navy); }
-.bar-fill.without { background: #94a3b8; }
-.ablation-note { margin-top: 7px; font-size: 0.78rem; color: var(--ink-muted); line-height: 1.48; }
+.t1-bar span { display: block; height: 100%; background: var(--navy); border-radius: 999px; }
+.delta-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  white-space: nowrap;
+}
+.t1-footnote {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: #fafbfd;
+  border: 1px solid var(--border-subtle);
+  font-size: 0.79rem;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
 
 .reach-list { display: flex; flex-direction: column; gap: 11px; }
 .reach-row {
