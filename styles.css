@@ -233,6 +233,17 @@ a { color: var(--navy); }
   font-size: 0.78rem;
 }
 
+.pill-btn.disabled,
+.pill-btn:disabled {
+  color: var(--ink-muted);
+  background: #f8fafc;
+  border-color: var(--border);
+  opacity: 0.72;
+  cursor: not-allowed;
+  pointer-events: none;
+  user-select: none;
+}
+
 /* ---------- Sticky Horizontal Sub-TOC (sharing-corrections signature!) ---------- */
 .sub-toc {
   position: sticky;
@@ -774,56 +785,6 @@ a { color: var(--navy); }
   background: #fafbfd;
   font-size: 0.83rem;
   color: var(--ink-2);
-}
-
-/* ---------- Formula Row ---------- */
-.formula-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 26px;
-}
-
-.formula-box {
-  min-width: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 16px;
-  background: #ffffff;
-}
-
-.formula-box .fk {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--navy);
-  margin-bottom: 5px;
-}
-
-.formula-box h3 {
-  font-size: 0.92rem;
-  font-weight: 650;
-  margin: 0 0 9px;
-}
-
-.formula-math {
-  padding: 9px 10px;
-  background: #fafbfd;
-  border: 1px solid var(--border-subtle);
-  border-radius: 7px;
-  margin-bottom: 9px;
-  font-size: 0.82rem;
-  overflow-x: auto;
-  text-align: center;
-}
-
-.formula-box p {
-  margin: 0;
-  font-size: 0.81rem;
-  color: var(--ink-2);
-  line-height: 1.52;
 }
 
 /* ---------- Interactive Sliders & Status Badges ---------- */
@@ -1407,7 +1368,6 @@ input[type="range"]::-webkit-slider-thumb {
   .summary-grid { grid-template-columns: repeat(2, 1fr); }
   .router-cards,
   .diff-grid,
-  .formula-grid,
   .radar-grid,
   .two-col,
   .comp-grid,

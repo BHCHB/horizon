@@ -50,6 +50,7 @@
 
         <div class="hero-actions">
           <a class="pill-btn primary" href="https://arxiv.org/abs/2606.05143" target="_blank" rel="noopener">📄 Paper (arXiv)</a>
+          <button type="button" class="pill-btn disabled" disabled aria-disabled="true">💻 Code (Coming Soon)</button>
           <a class="pill-btn" href="#method">⚙ Method &amp; Pipeline</a>
           <a class="pill-btn" href="#f1">🔬 Empirical Findings</a>
           <a class="pill-btn" href="#hardware">▶ Hardware &amp; Video</a>
@@ -290,28 +291,6 @@
 
       <div class="diff-callout" id="diffCallout">
         <strong>Line 9–10 (Core Mechanism):</strong> Restoring actor, critic, optimizer, learning rate, and observation normalizers ensures failed on-policy rollouts never become the starting point for subsequent training, while preserving $f_k^-$ turns failure into geometric information for bracketed refinement.
-      </div>
-
-      <!-- 3 Equations -->
-      <div class="formula-grid">
-        <div class="formula-box">
-          <div class="fk">Proposal · Coarse Expansion</div>
-          <h3>Geometric Frontier Growth</h3>
-          <div class="formula-math">$$f_{\text{cand}} = \Gamma(f_k^\star, b; \rho_{\text{grow}}) = b - \frac{b - f_k^\star}{\rho_{\text{grow}}}$$</div>
-          <p>Advances accepted boundary $f_k^\star$ toward search limit $b$ ($\rho_{\text{grow}} > 1$) whenever no failure bracket exists yet.</p>
-        </div>
-        <div class="formula-box">
-          <div class="fk">Equation (1) · Joint Gate</div>
-          <h3>Feasibility $\wedge$ Retention</h3>
-          <div class="formula-math">$$\begin{aligned}L_k:\;& e_k \le \eta_e,\;\; \ell_k \ge \eta_\ell \\ C_k:\;& e_{k|\star} \le (1+\delta_e)e^\star,\;\; R_{k|\star} \ge R^\star-\delta_R|R^\star|\end{aligned}$$</div>
-          <p>Requires both candidate-window mastery ($\eta_e=0.5, \eta_\ell=0.85$) and one-rollout retention ($\delta_e=\delta_R=0.05$).</p>
-        </div>
-        <div class="formula-box">
-          <div class="fk">Equation (2) · Refinement</div>
-          <h3>Bracketed $\alpha$-Retry</h3>
-          <div class="formula-math">$$f_{\text{cand}} = f_k^\star + \alpha\bigl(f_k^- - f_k^\star\bigr), \qquad \alpha = 0.4$$</div>
-          <p>After learning-state restoration, the retained failed boundary $f_k^-$ brackets a finer retry proposal within $[f_k^\star, f_k^-]$.</p>
-        </div>
       </div>
 
       <!-- INTERACTIVE STEP-BY-STEP ANIMATED FIGURE 2 (from build_readable_architecture.py) -->
