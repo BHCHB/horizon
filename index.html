@@ -83,7 +83,7 @@
     <div class="container">
       <div class="sec-head">
         <span class="sec-num">00</span>
-        <h2 class="sec-title">Abstract &amp; What This Study Finds</h2>
+        <h2 class="sec-title">Abstract &amp; Key Findings</h2>
       </div>
 
       <p class="editorial-lead">
@@ -151,7 +151,7 @@
     <div class="container">
       <div class="sec-head">
         <span class="sec-num">01</span>
-        <h2 class="sec-title">Accepted Training Ranges vs. True Control Capability</h2>
+        <h2 class="sec-title">Training Ranges vs. Control Capability</h2>
       </div>
 
       <p class="editorial-lead">
@@ -229,7 +229,7 @@
     <div class="container">
       <div class="sec-head">
         <span class="sec-num">02</span>
-        <h2 class="sec-title">Coupled Distribution-and-State Expansion (HORIZON)</h2>
+        <h2 class="sec-title">Checkpointed Domain Expansion (HORIZON)</h2>
       </div>
 
       <p class="editorial-lead">
@@ -347,14 +347,14 @@
     <div class="container">
       <div class="sec-head">
         <span class="sec-num">03</span>
-        <h2 class="sec-title">Empirical Findings &amp; Mechanistic Evidence</h2>
+        <h2 class="sec-title">Empirical Findings</h2>
       </div>
 
       <!-- ---------- FINDING F1 ---------- -->
       <article class="finding-block" id="f1">
         <div class="finding-head">
           <span class="f-badge">F1</span>
-          <h3 class="finding-title">Training-time recoverability requires both gates ($L_k \wedge C_k$) and full learning-state restoration</h3>
+          <h3 class="finding-title">Recoverability requires dual gating ($L_k \wedge C_k$) and state restoration</h3>
         </div>
         <p class="editorial-lead">
           Controlled matched ablations isolate all three ingredients of HORIZON. Removing $C_k$ lets candidate-feasible proposals erode Base control (<strong>−9.37 pp</strong>); removing $L_k$ causes the $C_k$-only branch to deteriorate further by the budget endpoint (<strong>−19.27 pp</strong>); and restoring the learner state beats range-only retraction both after abrupt collapse (<strong>P1: +7.60 pp</strong>) and after non-collapsing failure (<strong>P2: +5.21 pp</strong>).
@@ -448,7 +448,7 @@
       <article class="finding-block" id="f2">
         <div class="finding-head">
           <span class="f-badge">F2</span>
-          <h3 class="finding-title">Failed proposals do not terminate expansion, and controller architecture governs reachable range</h3>
+          <h3 class="finding-title">Failed proposals still resume, and history architecture drives reach</h3>
         </div>
         <p class="editorial-lead">
           Watch the actual <strong>60,000-iteration, 55-phase training trajectory</strong> from Figure 3 replay below: each colored ribbon alternates exploration across the 7 physical groups—<strong>widening during candidate probing</strong>, locking in on <strong>accepted commits (<span style="color:var(--emerald);font-weight:700;">★</span>, 36 phases)</strong>, or <strong>retracting on failure rollback (<span style="color:var(--terracotta);font-weight:700;">✕</span>, 19 phases)</strong> before revisiting and breaking through later. On Actuation, Disturbance, and COM, Transformer range reach grows from <strong>4.1%, 4.0%, 3.0%</strong> (Base) to <strong>46.3%, 54.7%, 42.8%</strong>—exceeding MLP by <strong>+16, +41, and +28 pp</strong>.
@@ -516,7 +516,7 @@
       <article class="finding-block" id="f3">
         <div class="finding-head">
           <span class="f-badge">F3</span>
-          <h3 class="finding-title">Broader physical diversity need not improve joint generalization: partner-dependent interference favors 4-group Core</h3>
+          <h3 class="finding-title">Partner-dependent interference makes 4-group Core beat 7-group Full</h3>
         </div>
         <p class="editorial-lead">
           All seven physical groups act through the same closed-loop controller. Pairwise curriculum diagnostics expose dramatic <strong>partner-dependent interactions</strong>: pairing <em>Actuation + COM</em> facilitates reach by <strong>+33.21 pp</strong> (+13.35 pp isolated success), whereas <em>Actuation + Inertia</em> interferes by <strong>−24.02 pp</strong>—even though <em>Disturbance + Inertia</em> facilitates (+7.85 pp). Consequently, the four-group <strong>Core</strong> (Actuation, Mass, Disturbance, COM) beats seven-group <strong>Full</strong> on <strong>57 of 91</strong> joint OOD combinations, with its advantage widening monotonically as more groups shift together.
@@ -627,7 +627,7 @@
       <article class="finding-block" id="f4">
         <div class="finding-head">
           <span class="f-badge">F4</span>
-          <h3 class="finding-title">Integrated CS-AUC hides collapse at the strongest joint shift; HORIZON (Core) forms the dominant Pareto frontier</h3>
+          <h3 class="finding-title">CS-AUC hides joint-shift collapse; HORIZON leads the Pareto frontier</h3>
         </div>
         <p class="editorial-lead">
           Across five independent training seeds (Table 2), OpenAI ADR achieves nearly the same CS-AUC as HORIZON (<strong>61.5% vs. 62.5%</strong>), yet trails by <strong>17.0 pp</strong> on seven-group OOD-all (<strong>19.8% vs. 36.8%</strong>) and nearly doubles Base tracking error (<strong>0.206 vs. 0.106</strong>). Direct-wide DR gets only <strong>10.3%</strong> OOD-all despite training at the maximum limits from update 0, confirming that broad exposure alone fails without recoverable progression.
@@ -676,7 +676,7 @@
     <div class="container">
       <div class="sec-head">
         <span class="sec-num">04</span>
-        <h2 class="sec-title">Fixed-Weight Hardware Transfer &amp; Supplementary Video</h2>
+        <h2 class="sec-title">Hardware Transfer &amp; Demo Video</h2>
       </div>
 
       <p class="editorial-lead">

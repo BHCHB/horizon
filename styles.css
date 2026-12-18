@@ -326,21 +326,21 @@ a { color: var(--navy); }
 }
 
 .sec-title {
-  font-size: clamp(1.5rem, 2.5vw, 1.95rem);
+  font-size: clamp(1.38rem, 2.2vw, 1.72rem);
   font-weight: 650;
   letter-spacing: -0.022em;
-  line-height: 1.2;
+  line-height: 1.22;
   margin: 0;
   color: var(--ink);
 }
 
 .editorial-lead {
-  font-size: 1.03rem;
+  font-size: 1.01rem;
   font-weight: 400;
   color: var(--ink-2);
-  max-width: 860px;
-  margin: 0 0 28px;
-  line-height: 1.72;
+  max-width: 100%;
+  margin: 0 0 24px;
+  line-height: 1.7;
 }
 
 .editorial-lead strong {
@@ -350,19 +350,19 @@ a { color: var(--navy); }
 
 /* Finding Header Badge (F1–F4) */
 .finding-block {
-  padding: 46px 0;
+  padding: 44px 0;
   border-top: 1px solid var(--border-subtle);
 }
 
 .finding-block:first-of-type {
   border-top: none;
-  padding-top: 12px;
+  padding-top: 10px;
 }
 
 .finding-head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   margin-bottom: 10px;
 }
 
@@ -370,22 +370,22 @@ a { color: var(--navy); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 999px;
   background: var(--navy);
   color: #ffffff;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   flex-shrink: 0;
 }
 
 .finding-title {
-  font-size: clamp(1.25rem, 2.1vw, 1.55rem);
+  font-size: clamp(1.16rem, 1.8vw, 1.38rem);
   font-weight: 650;
   letter-spacing: -0.02em;
-  line-height: 1.28;
+  line-height: 1.26;
   margin: 0;
   color: var(--ink);
 }
