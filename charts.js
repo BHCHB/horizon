@@ -388,13 +388,12 @@
   }
 
   /* ========================================================================
-     MODULE 5: INTERACTIVE METHOD BENCHMARK SCATTER & SORTABLE TABLE 2
+     MODULE 5: INTERACTIVE METHOD BENCHMARK PARETO SCATTER (TABLE 2)
      ======================================================================== */
   function initBenchmarks() {
     const svg = document.getElementById("benchScatterSvg");
     const detailBox = document.getElementById("benchFocusBox");
-    const tbody = document.getElementById("table2Body");
-    if (!svg || !tbody) return;
+    if (!svg) return;
 
     const presets = {
       cs_ood: {
@@ -424,8 +423,6 @@
 
     let activePreset = "cs_ood";
     let selectedId = "horizon_core";
-    let sortKey = "ood";
-    let sortAsc = false;
 
     function renderScatter() {
       const cfg = presets[activePreset];
@@ -532,7 +529,6 @@
           selectedId = m.id;
           renderScatter();
           renderFocus();
-          renderTable();
         });
         pt.addEventListener("mousemove", e => {
           showTip(e, `
@@ -590,53 +586,6 @@
       `;
     }
 
-    function renderTable() {
-      const sorted = [...DATA.table2].sort((a, b) => {
-        const diff = a[sortKey] - b[sortKey];
-        return sortAsc ? diff : -diff;
-      });
-
-      tbody.innerHTML = sorted.map(m => {
-        const isCore = m.id === "horizon_core";
-        const isSel = m.id === selectedId;
-        const oodPct = (m.ood / 40) * 100;
-        const csPct = (m.csAuc / 70) * 100;
-        return `
-          <tr data-row-id="${m.id}" class="${isCore ? "row-highlight" : ""} ${isSel ? "row-selected" : ""}">
-            <td>
-              <span style="display:inline-flex;align-items:center;gap:7px;">
-                <span class="domain-dot" style="background:${catColor[m.category]}"></span>
-                <span>${m.name}</span>
-              </span>
-            </td>
-            <td style="color:#64748b;font-size:0.78rem;">${m.categoryLabel}</td>
-            <td>
-              <div class="spark-cell">
-                <div class="spark-bar"><div class="spark-fill" style="width:${oodPct}%;background:${isCore ? "#1d4e89" : "#64748b"};"></div></div>
-                <span class="mono" style="${isCore ? "font-weight:700;color:#1d4e89;" : ""}">${m.ood.toFixed(1)} ± ${m.oodSd.toFixed(1)}</span>
-              </div>
-            </td>
-            <td class="mono" style="${m.id === "base_dr" ? "font-weight:700;color:#2d8659;" : ""}">${m.baseErr.toFixed(3)} ± ${m.baseErrSd.toFixed(3)}</td>
-            <td>
-              <div class="spark-cell">
-                <div class="spark-bar"><div class="spark-fill" style="width:${csPct}%;background:${isCore ? "#2d8659" : "#94a3b8"};"></div></div>
-                <span class="mono" style="${isCore ? "font-weight:700;color:#2d8659;" : ""}">${m.csAuc.toFixed(1)} ± ${m.csAucSd.toFixed(1)}</span>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      tbody.querySelectorAll("tr").forEach(tr => {
-        tr.addEventListener("click", () => {
-          selectedId = tr.dataset.rowId;
-          renderScatter();
-          renderFocus();
-          renderTable();
-        });
-      });
-    }
-
     document.querySelectorAll("[data-bench-preset]").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-bench-preset]").forEach(b => b.classList.remove("active"));
@@ -647,22 +596,8 @@
       });
     });
 
-    document.querySelectorAll("[data-sort-key]").forEach(th => {
-      th.addEventListener("click", () => {
-        const key = th.dataset.sortKey;
-        if (sortKey === key) {
-          sortAsc = !sortAsc;
-        } else {
-          sortKey = key;
-          sortAsc = key === "baseErr"; // lower is better default for error
-        }
-        renderTable();
-      });
-    });
-
     renderScatter();
     renderFocus();
-    renderTable();
   }
 
   window.addEventListener("DOMContentLoaded", () => {

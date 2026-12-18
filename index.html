@@ -634,21 +634,7 @@
               <div id="benchFocusBox"></div>
             </div>
 
-            <div class="data-table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Method (click row or point to compare)</th>
-                    <th>Group</th>
-                    <th data-sort-key="ood">OOD-all (%) ↑ ⇅</th>
-                    <th data-sort-key="baseErr">Base tracking (m/s) ↓ ⇅</th>
-                    <th data-sort-key="csAuc">CS-AUC (%) ↑ ⇅</th>
-                  </tr>
-                </thead>
-                <tbody id="table2Body"></tbody>
-              </table>
-            </div>
-            <p class="interactive-hint">Mean ± sample SD across 5 independent training seeds (except Linear†: 5 evaluation seeds of one run, using its last successful pre-expansion checkpoint). Core and w/o rollback both return their latest accepted checkpoints (Appendix Table 12). Budgets: ~45k PPO updates per seed, except HORIZON (Full) (~60k) and Multi-expert distillation (~135k).</p>
+            <p class="interactive-hint"><strong>Interactive.</strong> Click or hover any point above to compare against HORIZON (Core). Mean ± sample SD across 5 independent training seeds (Linear†: 5 eval seeds of one run, last successful pre-expansion checkpoint). Core and w/o rollback return their latest accepted checkpoints (Appendix Table 12).</p>
           </div>
         </div>
       </article>

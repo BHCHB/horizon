@@ -161,8 +161,8 @@
         cards.forEach(c => c.classList.toggle("picked", c === card));
 
         if (pick === "wide") {
-          const row = document.querySelector('#table2Body tr[data-row-id="direct_wide"]');
-          if (row) row.click();
+          const pt = document.querySelector('#benchScatterSvg [data-method-id="direct_wide"]');
+          if (pt) pt.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         } else if (pick === "adaptive") {
           const line = document.querySelector('[data-diff-note="warn_retract"]');
           if (line) line.click();
