@@ -13,7 +13,7 @@
 
       this.stage = 6; // 1..6 (0 resets to 1 during play)
       this.branch = "fail"; // "fail" (shows Restore & α-retry) | "pass" (shows Save & Grow)
-      this.playing = true;
+      this.playing = false;
       this.timer = null;
 
       this.stageDescriptions = {
@@ -36,7 +36,7 @@
 
       this.renderSVG();
       this.bindControls();
-      this.setStage(1);
+      this.setStage(6);
       this.startLoop();
     }
 
@@ -388,6 +388,7 @@
       const playBtn = document.getElementById("fig2PlayBtn");
       if (playBtn) {
         playBtn.addEventListener("click", () => {
+          if (!this.playing && this.stage===6) this.setStage(1);
           this.playing = !this.playing;
           playBtn.textContent = this.playing ? "⏸ Pause" : "▶ Play";
         });
@@ -424,19 +425,23 @@
       this.ctx = this.canvas.getContext("2d");
       this.xMin = this.data.xMin;
       this.xMax = this.data.xMax;
-      this.curIter = this.xMin;
-      this.playing = true;
+      this.curIter = this.xMax;
+      this.playing = false;
       this.speed = 1.0;
       this.focusGroup = null; // optional solo highlight
       this.tick = 0;
 
-      // Pre-compute per-group max accepted reach ratio at each iteration for synchronized Panel (b)!
+      // Reuse the plotted decisions from panel (a). Panel (b) is static.
       this.groupEvents = {};
       this.data.groups.forEach(g => {
         this.groupEvents[g.name] = this.data.events.filter(e => e.group === g.name);
       });
 
       this.bindControls();
+      this.updateStatusUI();
+      this.draw();
+      window.addEventListener("resize",()=>this.draw());
+      document.fonts.ready.then(()=>this.draw());
       this.loop();
     }
 
@@ -444,7 +449,9 @@
       const playBtn = document.getElementById("fig3PlayBtn");
       if (playBtn) {
         playBtn.addEventListener("click", () => {
+          if (!this.playing && this.curIter>=this.xMax) this.curIter=this.xMin;
           this.playing = !this.playing;
+          this.lastTime=0;
           playBtn.textContent = this.playing ? "⏸ Pause" : "▶ Play";
         });
       }
@@ -459,6 +466,7 @@
           if (playBtn) playBtn.textContent = "▶ Play";
           this.curIter = parseFloat(e.target.value);
           this.updateStatusUI();
+          this.draw();
         });
       }
 
@@ -467,9 +475,10 @@
         nextBtn.addEventListener("click", () => {
           this.playing = false;
           if (playBtn) playBtn.textContent = "▶ Play";
-          const next = this.data.events.find(e => e.iter > this.curIter + 80);
+          const next = this.data.events.find(e => e.iter > this.curIter) || this.data.events[0];
           this.curIter = next ? next.iter : this.xMin;
           this.updateStatusUI();
+          this.draw();
         });
       }
 
@@ -483,74 +492,33 @@
       // Click canvas y-row to toggle group focus highlight
       this.canvas.addEventListener("click", e => {
         const rect = this.canvas.getBoundingClientRect();
-        const y = e.clientY - rect.top;
+        const y = (e.clientY - rect.top)%376;
         const padT = 48, padB = 42;
-        const rowH = (376 - padT - padB) / this.data.groups.length;
-        const idx = Math.floor((y - padT) / rowH);
+        const rowH = (376 - padT - padB) / 7.5;
+        const idx = Math.round((y - padT) / rowH - 0.75);
         if (idx >= 0 && idx < this.data.groups.length) {
           const gName = this.data.groups[idx].name;
           this.focusGroup = this.focusGroup === gName ? null : gName;
         } else {
           this.focusGroup = null;
         }
+        this.draw();
       });
     }
 
     getActiveEvent(t) {
-      // Find event currently being explored (start <= t <= iter + 350) or most recent event
-      let active = null;
-      let recent = null;
-      for (const ev of this.data.events) {
-        if (t >= ev.start && t <= ev.iter + 450) {
-          active = ev;
-        }
-        if (ev.iter <= t) {
-          recent = ev;
-        }
-      }
-      return { active, recent };
+      const decided=this.data.events.filter(e=>e.iter<=t);
+      const recent=decided[decided.length-1];
+      return {recent,active:recent && t-recent.iter<450?recent:null,count:decided.length};
     }
-
-    updateStatusUI() {
-      const scrubber = document.getElementById("fig3Scrubber");
-      if (scrubber) scrubber.value = Math.round(this.curIter);
-
-      const iterLabel = document.getElementById("fig3IterVal");
-      if (iterLabel) iterLabel.textContent = `${(this.curIter / 1000).toFixed(1)}k / 60.0k iters`;
-
-      const statusBar = document.getElementById("fig3PhaseStatus");
-      if (!statusBar) return;
-
-      const { active, recent } = this.getActiveEvent(this.curIter);
-      const ev = active || recent;
-      if (!ev) {
-        statusBar.innerHTML = `<span class="mono" style="color:#64748b;">Warmup under Base randomization (0 → 2.0k PPO iterations)…</span>`;
-        return;
-      }
-
-      const decided = this.curIter >= ev.iter;
-      const stateBadge = !decided
-        ? `<span class="gate-pill gate-wait">EXPLORING (band expanding)</span>`
-        : (ev.success
-            ? `<span class="gate-pill gate-pass">★ ACCEPTED → COMMIT &amp; EXPAND</span>`
-            : `<span class="gate-pill gate-fail">✕ FAILED → ROLLBACK &amp; RETRACT</span>`);
-
-      const metrics = [
-        ev.err !== null ? `e<sub>k</sub>=${ev.err.toFixed(2)}` : null,
-        ev.len !== null ? `len=${Math.round(ev.len)}` : null,
-        ev.rewRatio !== null ? `q<sub>k</sub><sup>R</sup>=${ev.rewRatio.toFixed(2)}` : null
-      ].filter(Boolean).join(" · ");
-
-      statusBar.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <strong style="color:#0f172a;">Active Group: ${ev.group}</strong>
-            ${stateBadge}
-            ${ev.retry ? `<span class="role-pill role-core">α-Retry</span>` : ""}
-          </div>
-          <span class="mono" style="font-size:0.74rem;color:#475569;">Phase ${(ev.start / 1000).toFixed(1)}k → ${(ev.iter / 1000).toFixed(1)}k ${metrics ? `| ${metrics}` : ""}</span>
-        </div>
-      `;
+    updateStatusUI(){
+      document.getElementById('fig3Scrubber').value=Math.round(this.curIter);
+      document.getElementById('fig3IterVal').textContent=(this.curIter/1000).toFixed(1)+'k / 60.0k';
+      const {recent,count}=this.getActiveEvent(this.curIter);
+      const status=document.getElementById('fig3PhaseStatus');
+      if(status.dataset.count===String(count))return;
+      status.dataset.count=count;
+      status.innerHTML=recent ? `<b>Last decision · ${count} / ${this.data.events.length}</b> &nbsp; ${recent.group} at iteration ${recent.iter.toLocaleString('en-US')} &nbsp; <span class="gate-pill ${recent.success?'gate-pass':'gate-fail'}">${recent.success?'★ Accepted':'✕ Rejected'}</span>` : 'The timeline starts just before the first plotted decision.';
     }
 
     drawStar(ctx, cx, cy, r, fill, stroke = "#ffffff") {
@@ -576,22 +544,25 @@
       if (rect.width === 0) return;
       const W = rect.width;
       const H = 376;
-      if (this.canvas.width !== Math.round(W * dpr) || this.canvas.height !== Math.round(H * dpr)) {
+      const stack = W < 740;
+      const offset = stack ? H : 0;
+      const height = H+offset;
+      if (this.canvas.width !== Math.round(W * dpr) || this.canvas.height !== Math.round(height * dpr)) {
         this.canvas.width = Math.round(W * dpr);
-        this.canvas.height = Math.round(H * dpr);
-        this.canvas.style.height = H + "px";
+        this.canvas.height = Math.round(height * dpr);
+        this.canvas.style.height = height + "px";
       }
 
       const ctx = this.ctx;
       ctx.save();
       ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, W, H);
+      ctx.clearRect(0, 0, W, height);
 
       const padT = 48, padB = 42;
-      const leftX0 = 104;
-      const leftW = Math.max(260, W * 0.56);
-      const rightX0 = leftX0 + leftW + 38;
-      const rightW = Math.max(130, W - rightX0 - 52);
+      const leftX0 = stack ? 84 : 104;
+      const leftW = stack ? W-leftX0-16 : W*0.56;
+      const rightX0 = stack ? leftX0 : leftX0 + leftW + 38;
+      const rightW = W - rightX0 - (stack?42:52);
 
       const groups = this.data.groups;
       const nG = groups.length;
@@ -614,8 +585,9 @@
       ctx.fillStyle = "#111827";
       ctx.font = "700 12px Inter, sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText("(a) Alternating Group Exploration & Rollback Ribbons", leftX0, 16);
-      ctx.fillText("(b) Live Range Reach (%)", rightX0, 16);
+      ctx.fillText("(a) Attempted ranges", leftX0, 16);
+      ctx.fillText("(b) Final range reach (%)", stack?12:rightX0, offset+18);
+      ctx.fillText("Δ pp",rightX0+rightW+6,offset+18);
 
       // Vertical grid lines Panel (a): 10k..60k
       [10000, 20000, 30000, 40000, 50000, 60000].forEach(it => {
@@ -634,6 +606,7 @@
       });
 
       // Vertical grid lines Panel (b): 0, 50, 100
+      ctx.save(); ctx.translate(0,offset);
       [0, 50, 100].forEach(pct => {
         const gx = mapRightX(pct);
         ctx.strokeStyle = "#eef2f7";
@@ -649,12 +622,13 @@
         ctx.fillText(`${pct}`, gx, padT + plotH + 18);
       });
 
+      ctx.restore();
       // Axis titles
       ctx.fillStyle = "#475569";
       ctx.font = "600 11px Inter, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("PPO iterations", leftX0 + leftW / 2, H - 6);
-      ctx.fillText("Range reach (%)", rightX0 + rightW / 2, H - 6);
+      ctx.fillText("Range reach (%)", rightX0 + rightW / 2, height - 6);
 
       const sampleX = this.data.sampleX;
       const playX = mapLeftX(this.curIter);
@@ -744,12 +718,9 @@
 
         // Draw revealed ★ (Accepted) and ✕ (Failed/Retracted) markers for this group!
         const evs = this.groupEvents[g.name] || [];
-        let acceptedSoFar = 0;
-        const totalAccepted = Math.max(1, evs.filter(e => e.success).length);
-
         evs.forEach(ev => {
           if (ev.iter > this.curIter) return;
-          if (ev.success) acceptedSoFar += 1;
+
 
           const mx = mapLeftX(ev.iter);
           const age = this.curIter - ev.iter;
@@ -763,9 +734,9 @@
               ctx.lineWidth = 1.6;
               ctx.stroke();
             }
-            this.drawStar(ctx, mx, cy, 6.2 * popScale, "#2d8659", "#ffffff");
+            this.drawStar(ctx, mx, cy, (stack ? 4.2 : 6.2) * popScale, "#2d8659", "#ffffff");
           } else if (ev.failure) {
-            const s = 4.6 * popScale;
+            const s = (stack ? 3.3 : 4.6) * popScale;
             if (age < 900) {
               ctx.beginPath();
               ctx.arc(mx, cy, 5 + (age / 900) * 10, 0, Math.PI * 2);
@@ -789,11 +760,17 @@
           }
         });
 
-        // ===== Synchronized Panel (b): Live Range Reach (%) =====
-        const liveReach = g.baseReach + (acceptedSoFar / totalAccepted) * (g.transReach - g.baseReach);
+        // Final coverage in Figure 3b
+        ctx.save();
+        ctx.translate(0,offset);
+        if(stack){
+          ctx.font="600 11px Inter, sans-serif";ctx.textAlign="right";
+          ctx.fillStyle="#1e293b";
+          ctx.fillText(g.name,leftX0-8,cy);
+        }
         const rxBase = mapRightX(g.baseReach);
         const rxMlp = mapRightX(g.mlpReach);
-        const rxLive = mapRightX(liveReach);
+        const rxFinal = mapRightX(g.transReach);
 
         // Track guideline
         ctx.strokeStyle = "#e2e8f0";
@@ -803,12 +780,12 @@
         ctx.lineTo(rightX0 + rightW, cy);
         ctx.stroke();
 
-        // Active emerald span from Base -> live Transformer reach
+        // Active emerald span from Base -> final Transformer reach
         ctx.strokeStyle = "#2d8659";
         ctx.lineWidth = 3.2;
         ctx.beginPath();
         ctx.moveTo(rxBase, cy);
-        ctx.lineTo(rxLive, cy);
+        ctx.lineTo(rxFinal, cy);
         ctx.stroke();
 
         // Base square
@@ -827,9 +804,9 @@
         ctx.lineWidth = 1.1;
         ctx.stroke();
 
-        // Live Transformer dot
+        // Final Transformer dot
         ctx.beginPath();
-        ctx.arc(rxLive, cy, isActiveGroup ? 6.2 : 5.2, 0, Math.PI * 2);
+        ctx.arc(rxFinal, cy, isActiveGroup ? 6.2 : 5.2, 0, Math.PI * 2);
         ctx.fillStyle = "#15466e";
         ctx.fill();
         ctx.strokeStyle = "#ffffff";
@@ -841,7 +818,8 @@
         ctx.fillStyle = dVal > 0 ? "#2d8659" : "#64748b";
         ctx.font = "700 11px JetBrains Mono, monospace";
         ctx.textAlign = "left";
-        ctx.fillText(`${dVal > 0 ? "+" : ""}${dVal}`, rightX0 + rightW + 10, cy);
+        ctx.fillText(`${dVal > 0 ? "+" : ""}${dVal}`, rightX0 + rightW + 7, cy);
+        ctx.restore();
 
         ctx.restore();
       });
@@ -874,23 +852,26 @@
       ctx.lineWidth = 1.3;
       ctx.beginPath();
       ctx.moveTo(leftX0, padT - 4); ctx.lineTo(leftX0, padT + plotH + 4); ctx.lineTo(leftX0 + leftW, padT + plotH + 4);
-      ctx.moveTo(rightX0, padT - 4); ctx.lineTo(rightX0, padT + plotH + 4); ctx.lineTo(rightX0 + rightW, padT + plotH + 4);
+      ctx.moveTo(rightX0, padT+offset-4); ctx.lineTo(rightX0, padT+offset+plotH+4); ctx.lineTo(rightX0+rightW, padT+offset+plotH+4);
       ctx.stroke();
 
       ctx.restore();
     }
 
-    loop() {
-      this.tick += 1;
-      if (this.playing) {
-        this.curIter += 115 * this.speed;
-        if (this.curIter > this.xMax + 3500) {
-          this.curIter = this.xMin;
+    loop(time) {
+      if(this.playing) {
+        const dt=this.lastTime ? Math.min(80,time-this.lastTime) : 0;
+        this.lastTime=time;
+        this.curIter=Math.min(this.xMax,this.curIter+dt*3*this.speed);
+        this.tick+=1;
+        if(this.curIter>=this.xMax) {
+          this.playing=false;
+          document.getElementById('fig3PlayBtn').textContent="▶ Play";
         }
-        if (this.tick % 4 === 0) this.updateStatusUI();
+        this.updateStatusUI();
+        this.draw();
       }
-      this.draw();
-      requestAnimationFrame(() => this.loop());
+      requestAnimationFrame(t=>this.loop(t));
     }
   }
 

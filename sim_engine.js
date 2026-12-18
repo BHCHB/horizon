@@ -1,6 +1,6 @@
 // Interactive 7-Group Control Capability (Appendix Table 13) & Accepted Range Reach (Fig. 3b)
 // + Common-Severity Evaluation Path (Appendix Table 10)
-// 100% strictly grounded in manuscript tables & CSVs — zero estimated polygons, zero unit mixing.
+// Training coverage and evaluation intervals use distinct normalizations.
 
 (function () {
   const DATA = window.HORIZON_DATA;
@@ -24,6 +24,7 @@
       this.severity = 0.50;
       this.hoverAxis = -1;
 
+      this.canvas.insertAdjacentHTML('afterend','<div id="radarNumbers"></div>');
       this.bindControls();
       this.syncUI();
       this.draw();
@@ -80,6 +81,8 @@
         this.hideTooltip();
       });
       window.addEventListener("resize", () => this.draw());
+      document.fonts.ready.then(()=>this.draw());
+      window.addEventListener("scroll",()=>this.hideTooltip(),{passive:true});
     }
 
     getActiveSeries() {
@@ -109,8 +112,8 @@
       if (overlayBar) overlayBar.style.display = this.view === "capability" ? "flex" : "none";
 
       if (this.view === "capability") {
-        if (sub) sub.textContent = "Appendix Table 13 isolated OOD success (%) · 4 contiguous Core axes (right) vs. 3 non-Core axes (left)";
-        if (hint) hint.innerHTML = "<strong>Interactive.</strong> Hover any axis to inspect exact mean ± SD values from Appendix Table 13. Toggle overlay baselines above, or switch to <em>Accepted Range Reach</em> to inspect Fig. 3b training coverage separately.";
+        if (sub) sub.textContent = "Appendix Table 13 isolated OOD success (%) · Core expands four groups and Full expands seven.";
+        if (hint) hint.innerHTML = "<strong>Interactive.</strong> Hover over an axis or expand the table to compare means and standard deviations. The Core 4 average uses four isolated tests.";
         if (legend) {
           const items = [
             `<span class="legend-item"><span class="swatch" style="background:rgba(45,134,89,0.28);border:1.8px solid #2d8659;"></span> HORIZON (Core)</span>`,
@@ -123,19 +126,21 @@
           legend.innerHTML = items.join("");
         }
       } else {
-        if (sub) sub.textContent = "Figure 3b CSV accepted training-range coverage (% of search limit) for the 7-group run · Separate from control success";
-        if (hint) hint.innerHTML = "<strong>Interactive.</strong> Drag the Common-Severity slider <em>s</em> on the right: at <em>s</em> = 0 the amber sweep coincides with exact Base ranges, and at <em>s</em> = 1 it reaches the 100% search limit. Note: range reach summarizes accepted training coverage, not control success.";
+        if (sub) sub.textContent = "Figures 3b and 7 · Accepted ranges as a percentage of the configured extent for each run";
+        if (hint) hint.textContent = "Base reach can be nonzero. Each run uses its own normalization (Appendix B.2). The slider changes the evaluation intervals only.";
         if (legend) {
           legend.innerHTML = [
             `<span class="legend-item"><span class="swatch" style="background:rgba(29,78,137,0.24);border:1.8px solid #1d4e89;"></span> Transformer (Full)</span>`,
             `<span class="legend-item"><span style="display:inline-block;width:14px;border-top:2px dashed #7c5295;"></span> MLP (Full)</span>`,
             `<span class="legend-item"><span class="swatch" style="background:rgba(100,116,139,0.28);border:1.5px solid #64748b;"></span> Base-DR</span>`,
-            `<span class="legend-item"><span style="display:inline-block;width:14px;border-top:2px dashed #c98a1e;"></span> Eval sweep s</span>`
+
           ].join("");
         }
       }
 
+      this.hideTooltip();
       this.renderModeMeta();
+      this.renderNumbers();
       this.renderParamTable();
     }
 
@@ -161,8 +166,8 @@
             <p style="margin:0;font-size:0.81rem;color:#334155;line-height:1.5;">${core.summary}</p>
             <div class="mode-metrics-mini">
               <div class="mini-stat"><div class="k">OOD-all ↑</div><div class="v" style="color:#2d8659;">36.8% <span style="font-size:0.7rem;color:#64748b;font-weight:500;">vs 28.1%</span></div></div>
-              <div class="mini-stat"><div class="k">4-Core Avg ↑</div><div class="v">${core4.toFixed(1)}% <span style="font-size:0.7rem;color:#64748b;font-weight:500;">vs ${full4.toFixed(1)}%</span></div></div>
-              <div class="mini-stat"><div class="k">Base err ↓</div><div class="v">0.106 <span style="font-size:0.7rem;color:#64748b;font-weight:500;">vs 0.127</span></div></div>
+              <div class="mini-stat"><div class="k">Core 4 avg ↑</div><div class="v">${core4.toFixed(2)}% <span style="font-size:0.7rem;color:#64748b;font-weight:500;">vs ${full4.toFixed(2)}%</span></div></div>
+              <div class="mini-stat"><div class="k">Base m/s ↓</div><div class="v">0.106 <span style="font-size:0.7rem;color:#64748b;font-weight:500;">vs 0.127</span></div></div>
             </div>
           `;
         } else {
@@ -174,8 +179,8 @@
             <p style="margin:0;font-size:0.81rem;color:#334155;line-height:1.5;">${focus.summary}</p>
             <div class="mode-metrics-mini">
               <div class="mini-stat"><div class="k">OOD-all ↑</div><div class="v">${focus.oodSuccess.toFixed(1)}% <span style="font-size:0.7rem;color:#2d8659;font-weight:600;">(Core 36.8%)</span></div></div>
-              <div class="mini-stat"><div class="k">4-Core Avg ↑</div><div class="v">${focus4.toFixed(1)}% <span style="font-size:0.7rem;color:#2d8659;font-weight:600;">(Core ${core4.toFixed(1)}%)</span></div></div>
-              <div class="mini-stat"><div class="k">Base err ↓</div><div class="v">${focus.baseErr.toFixed(3)} <span style="font-size:0.7rem;color:#64748b;font-weight:500;">m/s</span></div></div>
+              <div class="mini-stat"><div class="k">Core 4 avg ↑</div><div class="v">${focus4.toFixed(2)}% <span style="font-size:0.7rem;color:#2d8659;font-weight:600;">(Core ${core4.toFixed(2)}%)</span></div></div>
+              <div class="mini-stat"><div class="k">Base m/s ↓</div><div class="v">${focus.baseErr.toFixed(3)} <span style="font-size:0.7rem;color:#64748b;font-weight:500;">m/s</span></div></div>
             </div>
           `;
         }
@@ -183,9 +188,9 @@
         box.innerHTML = `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
             <strong style="font-size:0.9rem;color:#0f172a;">Accepted Training Coverage (7-Group Full Run)</strong>
-            <span class="role-pill role-core">Figure 3b CSV</span>
+            <span class="role-pill role-core">Figures 3b and 7</span>
           </div>
-          <p style="margin:0;font-size:0.81rem;color:#334155;line-height:1.5;">Exact group-wise range reach (%) from the joint 7-group curriculum. The cached Transformer extends accepted training ranges well beyond MLP on history-sensitive groups (<strong>+41.0 pp</strong> Dist, <strong>+28.3 pp</strong> COM, <strong>+16.3 pp</strong> Act), while Base-DR remains near nominal.</p>
+          <p style="margin:0;font-size:0.81rem;color:#334155;line-height:1.5;">The transformer covered more of the configured disturbance, COM and actuation ranges. The MLP covered more of the mass and inertia ranges. These comparisons describe training exposure.</p>
           <div class="mode-metrics-mini">
             <div class="mini-stat"><div class="k">Disturbance Δ</div><div class="v" style="color:#2d8659;">+41.0 pp</div></div>
             <div class="mini-stat"><div class="k">COM Δ</div><div class="v" style="color:#2d8659;">+28.3 pp</div></div>
@@ -195,52 +200,46 @@
       }
     }
 
-    formatInterval(base, limit, s) {
-      const lo = base[0] + s * (limit[0] - base[0]);
-      const hi = base[1] + s * (limit[1] - base[1]);
-      const maxAbs = Math.max(Math.abs(lo), Math.abs(hi));
-      const decimals = maxAbs >= 10 ? 1 : (maxAbs >= 0.05 ? 2 : 3);
-      const fmt = (v) => (Math.abs(v) < 1e-6 ? (0).toFixed(decimals) : v.toFixed(decimals));
-      return `[${fmt(lo)}, ${fmt(hi)}]`;
+    renderNumbers(){
+      const el=document.getElementById('radarNumbers');
+      const cap=this.view==='capability';
+      const series=this.getActiveSeries().slice().reverse();
+      const labels={horizon_core:'Core',horizon_full:'Full',distillation:'Distill.',active_dr:'Active-DR',gram:'GRAM',transformer:'Transf.',mlp:'MLP',base:'Base'};
+      const open=el.querySelector('details')?.open;
+      el.innerHTML=`<details class="values-disclosure" ${open?'open':''}>
+        <summary>${cap?'Isolated success · mean ± SD (%)':'Final range reach (%)'}</summary>
+        <div class="table-scroll" tabindex="0"><table class="values-table"><thead><tr><th>Group</th>
+        ${series.map(d=>'<th>'+labels[d.id]+'</th>').join('')}</tr></thead>
+        <tbody>${this.axisOrder.map(id=>`<tr><td>${this.domainMap[id].name}</td>
+        ${series.map(d=>'<td>'+d.values[id].toFixed(cap?1:2)+(cap?' ± '+d.sd[id].toFixed(1):'')+'</td>').join('')}</tr>`).join('')}</tbody></table></div></details>`;
     }
 
-    renderParamTable() {
-      const tbody = document.getElementById("severityParamBody");
-      if (!tbody) return;
-      const s = this.severity;
-      const isReachView = this.view === "reach";
+    formatInterval(base, limit, s) {
+      const fmt=i => String(+(base[i]*(1-s)+s*limit[i]).toFixed(5));
+      return '['+fmt(0)+', '+fmt(1)+']';
+    }
 
-      tbody.innerHTML = this.axisOrder.map(id => {
-        const d = this.domainMap[id];
-        const primary = d.params[0];
-        const roleHtml = isReachView
-          ? `<span class="role-pill role-core">Full Expanded</span>`
-          : (d.isCore
-            ? `<span class="role-pill role-core">Core Expanded</span>`
-            : `<span class="role-pill role-extrap">Base-Held</span>`);
-        const extraCount = d.params.length > 1 ? ` <span style="color:#64748b;font-size:0.7rem;">+${d.params.length - 1}</span>` : "";
-        return `
-          <tr>
-            <td>
-              <span class="domain-chip">
-                <span class="domain-dot" style="background:${d.color}"></span>
-                ${d.name}
-              </span>
-            </td>
-            <td>${roleHtml}</td>
-            <td style="color:#475569;">${primary.name}${extraCount}</td>
-            <td class="mono" style="font-weight:600;color:#0f172a;white-space:nowrap;">
-              ${this.formatInterval(primary.base, primary.limit, s)} <span style="color:#64748b;font-weight:400;">${primary.unit}</span>
-            </td>
-          </tr>
-        `;
-      }).join("");
+    renderParamTable(){
+      const body=document.getElementById("severityParamBody");
+      if(!body)return;
+      if(!body.children.length){
+        body.innerHTML=this.axisOrder.map((id,i)=>{
+          const d=this.domainMap[id];
+          return `<details ${i===0?'open':''}><summary><strong><i style="background:${d.color}"></i>${d.name}</strong><small>${d.isCore?'Core':'Non-Core'}</small><span data-interval="${id}-0"></span></summary>
+          ${d.params.map((p,j)=>`<div class="param-line"><span>${p.name} ${['norm','μs','μd','e'].includes(p.unit)?'':'('+p.unit+')'}</span><span data-interval="${id}-${j}"></span></div>`).join('')}</details>`;
+        }).join('');
+      }
+      body.querySelectorAll('[data-interval]').forEach(el=>{
+        const [id,j]=el.dataset.interval.split('-');
+        const p=this.domainMap[id].params[j];
+        el.textContent=this.formatInterval(p.base,p.limit,this.severity);
+      });
     }
 
     getGeometry(w, h) {
       const cx = w * 0.5;
       const cy = h * 0.525;
-      const maxR = Math.min(w, h) * 0.335;
+      const maxR = Math.min(h*0.335,(w*0.5-(w<455?42:78))/1.18);
       const N = this.axisOrder.length;
       const startAngle = -Math.PI / 2; // Axis 0 (Actuation) at 12 o'clock; 0..3 Core on right arc, 4..6 Non-Core on left arc
       const pt = (idx, rFrac) => {
@@ -310,13 +309,12 @@
         const t = DATA.radarReach.transformer.values[id];
         const m = DATA.radarReach.mlp.values[id];
         const b = DATA.radarReach.base.values[id];
-        const sw = b + this.severity * (100 - b);
+
         const diff = t - m;
         rowsHtml = `
           <div style="display:flex;justify-content:space-between;gap:14px;margin-top:3px;"><span style="color:#93c5fd;font-weight:600;">● Transformer (Full)</span><span class="mono"><strong>${t.toFixed(1)}%</strong></span></div>
           <div style="display:flex;justify-content:space-between;gap:14px;margin-top:2px;"><span style="color:#d8b4fe;font-weight:600;">● MLP (Full)</span><span class="mono">${m.toFixed(1)}%</span></div>
           <div style="display:flex;justify-content:space-between;gap:14px;margin-top:2px;"><span style="color:#cbd5e1;">● Base-DR</span><span class="mono">${b.toFixed(1)}%</span></div>
-          <div style="display:flex;justify-content:space-between;gap:14px;margin-top:2px;"><span style="color:#fcd34d;">◌ Sweep s=${this.severity.toFixed(2)}</span><span class="mono">${sw.toFixed(1)}%</span></div>
           <div style="margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.16);display:flex;justify-content:space-between;font-size:0.74rem;">
             <span style="color:#cbd5e1;">Transformer − MLP</span>
             <span class="mono" style="font-weight:700;color:${diff >= 0 ? "#6ee7b7" : "#fca5a5"};">${diff >= 0 ? "+" : ""}${diff.toFixed(1)} pp</span>
@@ -328,7 +326,7 @@
         <div style="font-weight:700;margin-bottom:2px;">${d.name} <span style="font-weight:400;color:#94a3b8;font-size:0.72rem;">· ${tag}</span></div>
         ${rowsHtml}
       `;
-      this.tooltip.classList.add("show");
+      this.tooltip.classList.add("visible");
       const pad = 14;
       const tw = this.tooltip.offsetWidth || 220;
       const th = this.tooltip.offsetHeight || 90;
@@ -339,7 +337,7 @@
     }
 
     hideTooltip() {
-      if (this.tooltip) this.tooltip.classList.remove("show");
+      if (this.tooltip) this.tooltip.classList.remove("visible");
     }
 
     draw() {
@@ -461,16 +459,6 @@
         drawPoly(s.values, s.fill, s.color, s.lineWidth, s.dash, s.id !== "base");
       });
 
-      // 5. On Accepted Range Reach view, draw exact Common-Severity Sweep s polygon (units match 1:1!)
-      if (this.view === "reach") {
-        const baseVals = DATA.radarReach.base.values;
-        const sweepVals = {};
-        this.axisOrder.forEach(id => {
-          sweepVals[id] = baseVals[id] + this.severity * (100 - baseVals[id]);
-        });
-        drawPoly(sweepVals, null, "#c98a1e", 1.9, [6, 4], false);
-      }
-
       // 6. Axis labels with domain color dots
       this.axisOrder.forEach((id, i) => {
         const d = this.domainMap[id];
@@ -488,7 +476,8 @@
         ctx.textAlign = Math.abs(p.x - cx) < 18 ? "center" : (p.x < cx ? "right" : "left");
         ctx.textBaseline = "middle";
         const labelY = i === 0 ? p.y - 4 : p.y;
-        ctx.fillText(d.name, p.x, labelY);
+        ctx.fillText(w<455 ? d.short : d.name, p.x, labelY);
+        if(w<455)return;
 
         // Subtle compact value sublabel on hovered axis or for Core vs Full clarity
         if (this.view === "capability") {
@@ -507,7 +496,7 @@
 
       // 7. Top corner badges (metric tag + Core/Non-Core hemisphere hint)
       this.drawTag(ctx, 12, 12,
-        this.view === "capability" ? "Isolated OOD Success (%)" : `Range Reach (%) · s=${this.severity.toFixed(2)}`,
+        this.view === "capability" ? "Isolated OOD Success (%)" : "Final range reach (%)",
         this.view === "capability" ? "rgba(238, 246, 241, 0.95)" : "rgba(254, 247, 232, 0.95)",
         this.view === "capability" ? "rgba(45, 134, 89, 0.35)" : "rgba(201, 138, 30, 0.42)",
         this.view === "capability" ? "#1e5e3d" : "#925e08"
@@ -518,7 +507,7 @@
       ctx.textBaseline = "bottom";
       ctx.textAlign = "left";
       ctx.fillStyle = "#64748b";
-      ctx.fillText("◀ 3 Non-Core (Base-held in Core)", 12, h - 8);
+      ctx.fillText(w<455?"◀ Non-Core":"◀ 3 Non-Core (Base-held in Core)", 12, h - 8);
       ctx.textAlign = "right";
       ctx.fillStyle = "#2d8659";
       ctx.fillText("4-Group Core ▶", w - 12, h - 8);

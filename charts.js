@@ -1,8 +1,5 @@
 // Interactive Analytical Visualizations strictly backed by HORIZON paper data
-// - Module 3: Matched Mechanism Ablations (Table 1) & Range Reach (Fig. 3b)
-// - Module 4: 7-Domain Pairwise Interaction Network & RCS-AUC (Fig. 4) + Core-vs-Full Scaling (91 Combos)
-// - Module 5: Interactive Multi-Metric Benchmark Pareto Explorer & Sortable Table 2
-// - Module 6: Quantitative 120-Trial Hardware Evaluation Breakdown
+// Development diagnostics, joint sweep, method comparison and hardware trials.
 
 (function () {
   const DATA = window.HORIZON_DATA;
@@ -26,58 +23,7 @@
   }
 
   /* ========================================================================
-     MODULE 3: RANGE REACH COMPARATOR (Base vs MLP vs Transformer, Fig. 3b)
-     ======================================================================== */
-  function initRangeReach() {
-    const container = document.getElementById("rangeReachContainer");
-    if (!container) return;
-
-    const order = ["actuation", "mass", "disturbance", "contact", "inertia", "com", "initial_state"];
-    const map = {};
-    DATA.domains.forEach(d => { map[d.id] = d; });
-
-    container.innerHTML = order.map(id => {
-      const d = map[id];
-      const rr = d.rangeReach;
-      const minV = Math.min(rr.base, rr.mlp, rr.transformer);
-      const maxV = Math.max(rr.base, rr.mlp, rr.transformer);
-      const deltaStr = rr.delta > 0 ? `+${rr.delta}` : `${rr.delta}`;
-      const deltaColor = rr.delta > 0 ? "#2d8659" : "#64748b";
-      return `
-        <div class="reach-row" data-reach-id="${d.id}">
-          <span class="domain-chip" style="font-size:0.8rem;">
-            <span class="domain-dot" style="background:${d.color}"></span>
-            ${d.name}
-          </span>
-          <div class="reach-track" title="Base ${rr.base}% → MLP ${rr.mlp}% → Transformer ${rr.transformer}%">
-            <div class="reach-span" style="left:${minV}%;width:${maxV - minV}%;"></div>
-            <div class="reach-dot base" style="left:${rr.base}%;"></div>
-            <div class="reach-dot mlp" style="left:${rr.mlp}%;"></div>
-            <div class="reach-dot trans" style="left:${rr.transformer}%;"></div>
-          </div>
-          <span class="mono" style="text-align:right;font-weight:700;color:${deltaColor};">${deltaStr} pp</span>
-        </div>
-      `;
-    }).join("");
-
-    container.querySelectorAll("[data-reach-id]").forEach(row => {
-      const d = map[row.dataset.reachId];
-      const rr = d.rangeReach;
-      row.addEventListener("mousemove", e => {
-        showTip(e, `
-          <strong>${d.name} Range Reach</strong><br>
-          Base: <span class="mono">${rr.base.toFixed(1)}%</span><br>
-          MLP: <span class="mono">${rr.mlp.toFixed(1)}%</span><br>
-          Transformer: <span class="mono">${rr.transformer.toFixed(1)}%</span><br>
-          Δ (Trans − MLP): <strong class="mono">${rr.delta > 0 ? "+" : ""}${rr.delta} pp</strong>
-        `);
-      });
-      row.addEventListener("mouseleave", hideTip);
-    });
-  }
-
-  /* ========================================================================
-     MODULE 4A: INTERACTIVE 5-DOMAIN PAIRWISE INTERACTION NETWORK & RCS-AUC
+     DOMAIN COMPOSITION (Figure 4)
      ======================================================================== */
   function initCompositionLab() {
     const svg = document.getElementById("interactionGraphSvg");
@@ -136,7 +82,7 @@
         const my = a.y + (b.y - a.y) * t;
         const showLabel = hasNodeInNet ? connected : (outer || isActive);
         return `
-          <g class="net-edge" data-pair-idx="${idx}" style="cursor:pointer;">
+          <g class="net-edge" aria-label="${p.label}, F ${p.gain} pp" data-pair-idx="${idx}" style="cursor:pointer;">
             <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
                   stroke="${stroke}" stroke-width="${width}" stroke-opacity="${opacity}" ${dash} stroke-linecap="round"/>
             <line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
@@ -177,6 +123,7 @@
       `;
 
       svg.querySelectorAll(".net-node").forEach(el => {
+          bindKey(el);
         el.addEventListener("click", () => {
           const id = el.dataset.nodeId;
           selectedNode = selectedNode === id ? null : id;
@@ -192,8 +139,11 @@
       });
 
       svg.querySelectorAll(".net-edge").forEach(el => {
+          bindKey(el);
         el.addEventListener("click", () => {
           selectedPairIdx = parseInt(el.dataset.pairIdx, 10);
+          const chosen = DATA.pairwiseInteractions[selectedPairIdx];
+          if (![chosen.a,chosen.b].includes(selectedNode)) selectedNode=chosen.a;
           renderNetwork();
           renderCallout();
           renderBars();
@@ -205,6 +155,11 @@
       if (!callout) return;
       const p = DATA.pairwiseInteractions[selectedPairIdx];
       const d = selectedNode ? domainMap[selectedNode] : null;
+      if (document.querySelector('[data-comp-view="rcs"].active')) {
+        const target = d || domainMap[p.a];
+        callout.innerHTML = `<strong>${target.name} · ${target.rcsAuc.toFixed(1)}% RCS-AUC</strong><p>${target.note}</p>Base-DR calibration uses a separate path for each group (Appendix B.3).`;
+        return;
+      }
       const badgeColor = p.gain >= 0 ? "#2d8659" : "#b83b35";
       const badgeText = p.gain >= 0 ? `Facilitation +${p.gain.toFixed(2)} pp` : `Interference ${p.gain.toFixed(2)} pp`;
       callout.innerHTML = `
@@ -217,6 +172,17 @@
       `;
     }
 
+    function bindKey(el) {
+      el.setAttribute('tabindex','0');
+      el.setAttribute('role','button');
+      el.onkeydown = e => {
+        if (!['Enter',' '].includes(e.key)) return;
+        e.preventDefault();
+        const k=Object.keys(el.dataset)[0], v=el.dataset[k];
+        el.dispatchEvent(new MouseEvent("click", {bubbles:true}));
+        Array.from(document.querySelectorAll('.net-node,.net-edge,[data-rcs-node],[data-pair-bar]')).find(n=>n.dataset[k]===v)?.focus({preventScroll:true});
+      };
+    }
     function renderBars() {
       const tab = document.querySelector("[data-comp-view].active")?.dataset.compView || "pairs";
       if (tab === "rcs") {
@@ -236,6 +202,7 @@
           `).join("")}
         `;
         barsEl.querySelectorAll("[data-rcs-node]").forEach(r => {
+          bindKey(r);
           r.addEventListener("click", () => {
             selectedNode = r.dataset.rcsNode;
             renderNetwork();
@@ -269,6 +236,7 @@
           }).join("")}
         `;
         barsEl.querySelectorAll("[data-pair-bar]").forEach(row => {
+          bindKey(row);
           row.addEventListener("click", () => {
             selectedPairIdx = parseInt(row.dataset.pairBar, 10);
             const p = DATA.pairwiseInteractions[selectedPairIdx];
@@ -285,7 +253,10 @@
       btn.addEventListener("click", () => {
         document.querySelectorAll("[data-comp-view]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
+        if (btn.dataset.compView === "pairs") selectedNode = DATA.pairwiseInteractions[selectedPairIdx].a;
         renderBars();
+        renderNetwork();
+        renderCallout();
       });
     });
 
@@ -298,98 +269,27 @@
      MODULE 4B: CORE (4-GROUP) VS FULL (7-GROUP) DIMENSIONALITY SCALING
      ======================================================================== */
   function initCoreVsFullScaling() {
-    const tabsEl = document.getElementById("scalingTabs");
-    const svg = document.getElementById("scalingChartSvg");
-    const detailEl = document.getElementById("scalingDetail");
-    if (!tabsEl || !svg || !detailEl) return;
-
-    let activeIdx = 4; // Highlight 7-group OOD-all or user can scrub 0..4
-
-    function render() {
-      tabsEl.innerHTML = DATA.coreVsFullScaling.map((item, i) => `
-        <button class="scaling-tab ${i === activeIdx ? "active" : ""} ${item.delta < 0 ? "neg" : ""}" data-scale-idx="${i}">
-          <div class="st-k">${item.kLabel}</div>
-          <div class="st-v">${item.displayDelta}</div>
-        </button>
-      `).join("");
-
-      tabsEl.querySelectorAll("[data-scale-idx]").forEach(b => {
-        b.addEventListener("click", () => {
-          activeIdx = parseInt(b.dataset.scaleIdx, 10);
-          render();
-        });
-      });
-
-      const cur = DATA.coreVsFullScaling[activeIdx];
-      detailEl.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px;">
-          <strong style="font-size:0.95rem;color:#0f172a;">${cur.headline}</strong>
-          <span class="delta-badge" style="${cur.delta < 0 ? "background:#f1f5f9;color:#475569;" : ""}">${cur.displayDelta}</span>
-        </div>
-        <p style="margin:0;font-size:0.84rem;color:#334155;line-height:1.55;">${cur.detail}</p>
-      `;
-
-      // SVG Bar/Step Chart showing monotonic advantage growth: 3 -> 4 -> 5 -> 7 groups
-      const W = 740, H = 190;
-      const padL = 54, padR = 24, padT = 22, padB = 34;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-      const minY = -6, maxY = 11;
-      const mapY = v => padT + ((maxY - v) / (maxY - minY)) * plotH;
-      const zeroY = mapY(0);
-
-      const barW = 74;
-      const step = plotW / DATA.coreVsFullScaling.length;
-
-      let gridHtml = [-5, 0, 5, 10].map(v => {
-        const y = mapY(v);
-        return `
-          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${v === 0 ? "#64748b" : "#e2e8f0"}" stroke-width="${v === 0 ? 1.5 : 1}" stroke-dasharray="${v === 0 ? "" : "3 3"}"/>
-          <text x="${padL - 8}" y="${y + 3}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748b">${v > 0 ? "+" + v : v}</text>
-        `;
-      }).join("");
-
-      const barsHtml = DATA.coreVsFullScaling.map((d, i) => {
-        const cx = padL + step * (i + 0.5);
-        const yVal = mapY(d.delta);
-        const top = Math.min(yVal, zeroY);
-        const bh = Math.abs(yVal - zeroY);
-        const isSel = i === activeIdx;
-        const fill = d.delta >= 0 ? (isSel ? "#1d4e89" : "#5b89be") : (isSel ? "#64748b" : "#cbd5e1");
-        const labelY = d.delta >= 0 ? top - 7 : top + bh + 13;
-        return `
-          <g data-bar-scale="${i}" style="cursor:pointer;">
-            <rect x="${cx - barW / 2}" y="${top}" width="${barW}" height="${bh}" rx="5" fill="${fill}" opacity="${isSel ? 1 : 0.78}"/>
-            <text x="${cx}" y="${labelY}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${d.delta >= 0 ? "#1d4e89" : "#475569"}">
-              ${d.displayDelta}
-            </text>
-            <text x="${cx}" y="${H - 10}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="${isSel ? 700 : 500}" fill="${isSel ? "#0f172a" : "#64748b"}">
-              ${d.stage}
-            </text>
-          </g>
-        `;
-      }).join("");
-
-      svg.innerHTML = `
-        ${gridHtml}
-        <text x="14" y="${padT + plotH / 2}" transform="rotate(-90 14 ${padT + plotH / 2})" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#64748b">Core − Full (pp)</text>
-        ${barsHtml}
-      `;
-
-      svg.querySelectorAll("[data-bar-scale]").forEach(g => {
-        g.addEventListener("click", () => {
-          activeIdx = parseInt(g.dataset.barScale, 10);
-          render();
-        });
-      });
-    }
-
-    render();
+    const rows=DATA.jointSweep;
+    const total=rows.reduce((a,b)=>a+b.n,0);
+    document.getElementById("jointSweep").innerHTML = `
+      <div class="sweep-head"><span>Shifted groups</span><span>Core − Full in percentage points</span><span>Core wins</span></div>
+      ${rows.map(r=>{
+        const delta=r.core-r.full;
+        return `<div class="sweep-row">
+        <div><b>${r.groups} groups</b><small>${r.core}% vs. ${r.full}%</small></div>
+        <div class="sweep-bar"><div class="bar-track"><i style="width:${delta/7*100}%"></i></div><b>+${delta.toFixed(2)} pp</b></div>
+        <div class="win-count">${r.wins} / ${r.n}</div></div>`;
+      }).join('')}
+      <p class="metric-note">The mean gap increased from 0.88 to 6.75 pp within this sweep. Across all ${total} combinations, the mean difference was <b>+3.37 pp</b>. Each comparison reuses the same pair of trained policies.</p>`;
   }
 
-  /* ========================================================================
-     MODULE 5: INTERACTIVE METHOD BENCHMARK PARETO SCATTER (TABLE 2)
-     ======================================================================== */
+  function initTrialSummary() {
+    document.querySelector('#trials').innerHTML=DATA.hardwareTrials.conditions.map(r=>`
+      <details><summary><span>${r.name}</span><strong>${r.horizonSuccess}/${r.total}</strong>
+      <span class="bar-track"><i style="width:${r.horizonSuccess/r.total*100}%"></i></span>
+      <span>Base-DR &nbsp; ${r.baseSuccess}/${r.total}</span></summary><p>${r.failureDetail}</p></details>`).join('');
+  }
+
   function initBenchmarks() {
     const svg = document.getElementById("benchScatterSvg");
     const detailBox = document.getElementById("benchFocusBox");
@@ -398,18 +298,18 @@
     const presets = {
       cs_ood: {
         xKey: "csAuc", xSd: "csAucSd", xLabel: "CS-AUC (%) ↑", xMin: 24, xMax: 68, invertX: false,
-        yKey: "ood",   ySd: "oodSd",   yLabel: "OOD-all Success (%) ↑", yMin: 5, yMax: 42,
-        callout: "Key Finding: OpenAI ADR (61.5%) and w/o rollback (60.9%) nearly match HORIZON in CS-AUC (62.5%), yet drop sharply at the strongest joint shift (19.8% and 27.8% vs 36.8%)."
+        yKey: "ood",   ySd: "oodSd",   yLabel: "OOD-all Success (%) ↑", yMin: 4, yMax: 44,
+        callout: "At about 45k updates, Core led w/o rollback by 9.0 pp on OOD-all and 1.6 pp in CS-AUC. This compares the complete training procedures."
       },
       err_ood: {
-        xKey: "baseErr", xSd: "baseErrSd", xLabel: "Base Tracking Error (m/s) ↓  (left is better)", xMin: 0.04, xMax: 0.45, invertX: false,
-        yKey: "ood",     ySd: "oodSd",     yLabel: "OOD-all Success (%) ↑", yMin: 5, yMax: 42,
-        callout: "Nominal-Tracking Trade-off: Base-DR (0.076) and Direct-wide (0.079) minimize Base error at the expense of OOD collapse. HORIZON Core forms the Pareto knee (0.106 error, 36.8% OOD-all)."
+        xKey: "baseErr", xSd: "baseErrSd", xLabel: "Base Tracking Error (m/s) ↓  (left is better)", xMin: 0.04, xMax: 0.44, invertX: false,
+        yKey: "ood",     ySd: "oodSd",     yLabel: "OOD-all Success (%) ↑", yMin: 4, yMax: 44,
+        callout: "Base-DR and Direct-wide had the lowest Base errors (0.076 and 0.079 m/s). They reached 17.4% and 10.3% on OOD-all."
       },
       err_cs: {
-        xKey: "baseErr", xSd: "baseErrSd", xLabel: "Base Tracking Error (m/s) ↓  (left is better)", xMin: 0.04, xMax: 0.45, invertX: false,
+        xKey: "baseErr", xSd: "baseErrSd", xLabel: "Base Tracking Error (m/s) ↓  (left is better)", xMin: 0.04, xMax: 0.44, invertX: false,
         yKey: "csAuc",   ySd: "csAucSd",   yLabel: "CS-AUC (%) ↑", yMin: 24, yMax: 68,
-        callout: "Integrated Robustness vs Nominal Accuracy: HORIZON (Core) achieves the highest CS-AUC (62.5%) while maintaining near-nominal Base tracking (0.106 m/s vs. 0.206 for ADR and 0.190 for w/o rollback)."
+        callout: "Core reached 62.5% CS-AUC with a Base error of 0.106 m/s. ADR reached 61.5% with an error of 0.206 m/s."
       }
     };
 
@@ -424,9 +324,19 @@
     let activePreset = "cs_ood";
     let selectedId = "horizon_core";
 
+    const menu=document.createElement("select");
+    menu.setAttribute("aria-label","Select a method to compare");
+    menu.innerHTML=DATA.table2.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+    menu.onchange=()=>{selectedId=menu.value;renderScatter();renderFocus()};
+    svg.parentElement.before(menu);
+    menu.className='select-method';
     function renderScatter() {
+      menu.value=selectedId;
+      hideTip();
       const cfg = presets[activePreset];
-      const W = 600, H = 370;
+      const compact=svg.parentNode.clientWidth<540;
+      const W=compact?355:600,H=compact?300:370;
+      svg.setAttribute('viewBox', '0 0 '+W+' '+H);
       const padL = 56, padR = 26, padT = 26, padB = 46;
       const pw = W - padL - padR;
       const ph = H - padT - padB;
@@ -501,14 +411,14 @@
         const r = isSel ? 7 : 6;
 
         const [ox, oy, anchor] = (labelOffsets[activePreset] && labelOffsets[activePreset][m.id]) || [10, 4, "start"];
-        const lx = cx + ox;
-        const ly = cy + oy;
+        const lx = compact ? Math.max(113, Math.min(W-97,cx)) : cx + ox;
+        const ly = compact ? cy-14 : cy + oy;
 
         return `
           <g class="scatter-pt" data-method-id="${m.id}" style="cursor:pointer;">
             ${isSel ? `<circle cx="${cx}" cy="${cy}" r="${r + 3.5}" fill="none" stroke="${col}" stroke-width="1.5" opacity="0.45"/>` : ""}
             <circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="#ffffff" stroke-width="1.8"/>
-            <text x="${lx}" y="${ly}" text-anchor="${anchor}" font-family="Inter, sans-serif" font-size="${isCore || isSel ? 11 : 10}" font-weight="${isCore || isSel ? 700 : 500}" fill="${isCore ? "#0f172a" : "#334155"}">${m.name}</text>
+            <text x="${lx}" y="${ly}" visibility="${compact&&!isSel?'hidden':'visible'}" text-anchor="${compact?'middle':anchor}" font-family="Inter, sans-serif" font-size="${compact?12:(isCore || isSel ? 11 : 10)}" font-weight="${isCore || isSel ? 700 : 500}" fill="${isCore ? "#0f172a" : "#334155"}">${m.name}</text>
           </g>
         `;
       }).join("");
@@ -559,7 +469,7 @@
 
       detailBox.innerHTML = `
         <div style="margin-bottom:12px;padding:13px 15px;border:1px solid rgba(21,70,110,0.2);border-left:3px solid #15466e;border-radius:8px;background:#eef4fa;">
-          <div style="font-family:JetBrains Mono,monospace;font-size:0.71rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#15466e;margin-bottom:4px;">Analytical Takeaway</div>
+          <div style="font-family:JetBrains Mono,monospace;font-size:0.71rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#15466e;margin-bottom:4px;">Reading the comparison</div>
           <div style="font-size:0.82rem;color:#1e293b;line-height:1.52;">${cfg.callout}</div>
         </div>
         <div style="padding:14px 16px;border:1px solid #d8e1ea;border-radius:8px;background:#ffffff;">
@@ -574,7 +484,7 @@
               <span class="mono"><strong>${m.ood.toFixed(1)} ± ${m.oodSd.toFixed(1)}%</strong> (${fmtD(dOod, "pp", false)})</span>
             </div>
             <div style="display:flex;justify-content:space-between;padding:7px 10px;background:#fafbfd;border:1px solid #e8eef4;border-radius:6px;">
-              <span>Base tracking ↓</span>
+              <span>Base (m/s) ↓</span>
               <span class="mono"><strong>${m.baseErr.toFixed(3)} ± ${m.baseErrSd.toFixed(3)}</strong> (${fmtD(dErr, "m/s", true)})</span>
             </div>
             <div style="display:flex;justify-content:space-between;padding:7px 10px;background:#fafbfd;border:1px solid #e8eef4;border-radius:6px;">
@@ -596,12 +506,13 @@
       });
     });
 
+    window.addEventListener("resize", renderScatter);
     renderScatter();
     renderFocus();
   }
 
   window.addEventListener("DOMContentLoaded", () => {
-    initRangeReach();
+    initTrialSummary();
     initCompositionLab();
     initCoreVsFullScaling();
     initBenchmarks();

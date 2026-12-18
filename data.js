@@ -1,9 +1,6 @@
-// Verified quantitative data strictly audited against:
-// "HORIZON: Recoverable Physical-Domain Expansion for Policy Generalization"
-// Main Text (Tables 1-2, Figs 1-5) + Full Appendix (Tables 3-25) + Official Plotting CSVs
-
+// Values from the camera-ready manuscript. Sources are indicated by section.
 window.HORIZON_DATA = {
-  // Exact 7-domain palette synchronized with paper Figures 1, 3, and 4
+  // Group colors and evaluation intervals
   // Parameter bounds strictly match Appendix Table 10 (tab:domain_ranges)
   // Range reach percentages strictly match vis1_barrier_crossing_from_width_bands_source_data.csv
   domains: [
@@ -23,7 +20,7 @@ window.HORIZON_DATA = {
         { name: "Stiffness Kp", unit: "N·m/rad", base: [39.0, 41.0], limit: [20.0, 80.0] },
         { name: "Damping Kd", unit: "N·m·s/rad", base: [0.9, 1.1], limit: [0.4, 4.0] }
       ],
-      note: "Couples motor effort/velocity limits with PD gains; primary bottleneck in joint expansion (Base-DR RCS-AUC 57.7%)."
+      note: "Couples motor effort/velocity limits with PD gains; a limiting group in the three-group development curriculum."
     },
     {
       id: "mass",
@@ -38,7 +35,7 @@ window.HORIZON_DATA = {
       params: [
         { name: "Rigid-body mass scale", unit: "×", base: [0.9, 1.1], limit: [0.4, 5.0] }
       ],
-      note: "Payload shifts require corrective torque precisely when reduced actuation makes that torque unavailable."
+      note: "Actuation and mass both belong to Core even though their pair has negative F and O."
     },
     {
       id: "com",
@@ -53,7 +50,7 @@ window.HORIZON_DATA = {
       params: [
         { name: "Base COM offset (x, y)", unit: "m", base: [-0.003, 0.003], limit: [-0.30, 0.30] }
       ],
-      note: "Strongest positive synergy with Actuation (F = +33.21 pp, O = +13.35 pp) and Disturbance (F = +14.91 pp, O = +17.51 pp)."
+      note: "Positive changes with Actuation (F = +33.21 pp, O = +13.35 pp) and Disturbance (F = +14.91 pp, O = +17.51 pp)."
     },
     {
       id: "disturbance",
@@ -122,7 +119,7 @@ window.HORIZON_DATA = {
     }
   ],
 
-  // Section 01 Radar Data — 100% strictly audited against Appendix Table 13 & Fig. 3b CSV (zero estimated polygons)
+  // Table 13 and Figure 7
   // Contiguous 7-axis order: [actuation, mass, com, disturbance] (4 Core) -> [contact, inertia, initial_state] (3 Non-Core)
   radarCapability: {
     horizon_core: {
@@ -139,7 +136,7 @@ window.HORIZON_DATA = {
       baseErr: 0.106, baseErrSd: 0.002,
       values: { actuation: 69.3, mass: 92.1, com: 71.1, disturbance: 68.0, contact: 94.5, inertia: 91.0, initial_state: 92.0 },
       sd:     { actuation: 2.8,  mass: 1.1,  com: 1.8,  disturbance: 2.0,  contact: 0.8,  inertia: 1.1,  initial_state: 1.4  },
-      summary: "Expands only the 4 Core groups (Actuation, Mass, COM, Disturbance). Beats Full on all 4 Core axes (+5.9 / +4.8 / +2.1 / +5.1 pp) and 7-group OOD-all (36.8 vs. 28.1%), while retaining 91.0–94.5% isolated success on non-Core groups held at Base."
+      summary: "Core leads on each of the four groups it expands. Full leads on the other three. The four-group average below is the mean of four isolated tests."
     },
     horizon_full: {
       id: "horizon_full",
@@ -314,61 +311,23 @@ window.HORIZON_DATA = {
 
   // Figure 4b + Appendix Table 23 (tab:pair_diagnostics): exact F, O, and Joint Success
   pairwiseInteractions: [
-    { a: "actuation", b: "com", label: "Act. + COM", gain: 33.21, oGain: 13.35, jointSucc: 67.99, detail: "Strongest facilitation: F = +33.21 pp range reach, O = +13.35 pp isolated-group success, 67.99% joint success. Directly motivates adding COM to unblock actuation." },
+    { a: "actuation", b: "com", label: "Act. + COM", gain: 33.21, oGain: 13.35, jointSucc: 67.99, detail: "Largest range gain. F = +33.21 pp range reach, O = +13.35 pp isolated-group success, 67.99% joint success. This pair helped motivate the inclusion of COM." },
     { a: "disturbance", b: "com", label: "Dist. + COM", gain: 14.91, oGain: 17.51, jointSucc: 62.33, detail: "Strong facilitation in both reach (F = +14.91 pp) and isolated success (O = +17.51 pp, highest O among all 10 pairs); 62.33% joint success." },
     { a: "actuation", b: "disturbance", label: "Act. + Dist.", gain: 12.61, oGain: -0.78, jointSucc: 34.16, detail: "Positive range facilitation (F = +12.61 pp) with nearly neutral isolated success shift (O = −0.78 pp); 34.16% joint success." },
     { a: "disturbance", b: "inertia", label: "Dist. + Inertia", gain: 7.85, oGain: 7.72, jointSucc: 77.49, detail: "Partner-dependent facilitation (F = +7.85 pp, O = +7.72 pp) — contrasts sharply with Actuation + Inertia (F = −24.02 pp)." },
     { a: "mass", b: "disturbance", label: "Mass + Dist.", gain: 4.59, oGain: 6.02, jointSucc: 63.77, detail: "Consistent facilitation in both range reach (F = +4.59 pp) and isolated success (O = +6.02 pp); 63.77% joint success." },
-    { a: "mass", b: "com", label: "Mass + COM", gain: 4.32, oGain: 8.84, jointSucc: 60.11, detail: "Positive synergy across inertial payload geometry: F = +4.32 pp, O = +8.84 pp, 60.11% joint success." },
+    { a: "mass", b: "com", label: "Mass + COM", gain: 4.32, oGain: 8.84, jointSucc: 60.11, detail: "Both changes are positive. F = +4.32 pp, O = +8.84 pp, 60.11% joint success." },
     { a: "mass", b: "inertia", label: "Mass + Inertia", gain: -1.77, oGain: 1.62, jointSucc: 82.28, detail: "Mild range interference (F = −1.77 pp, O = +1.62 pp) when scaling both mass and rotational inertia together." },
     { a: "com", b: "inertia", label: "COM + Inertia", gain: -10.05, oGain: 12.44, jointSucc: 77.81, detail: "Substantial range interference (F = −10.05 pp) despite positive isolated-success shift (O = +12.44 pp)." },
-    { a: "actuation", b: "mass", label: "Act. + Mass", gain: -12.49, oGain: -8.38, jointSucc: 61.62, detail: "Interference in both reach (F = −12.49 pp) and isolated success (O = −8.38 pp) because payload shifts demand torque precisely when reduced actuation limits it — resolved by adding COM." },
-    { a: "actuation", b: "inertia", label: "Act. + Inertia", gain: -24.02, oGain: -1.42, jointSucc: 48.00, detail: "Strongest interference (F = −24.02 pp, O = −1.42 pp, 48.00% joint success), illustrating why adding non-Core groups can degrade joint control." }
+    { a: "actuation", b: "mass", label: "Act. + Mass", gain: -12.49, oGain: -8.38, jointSucc: 61.62, detail: "Interference in both reach (F = −12.49 pp) and isolated success (O = −8.38 pp). These two groups remain in Core." },
+    { a: "actuation", b: "inertia", label: "Act. + Inertia", gain: -24.02, oGain: -1.42, jointSucc: 48.00, detail: "Strongest interference (F = −24.02 pp, O = −1.42 pp, 48.00% joint success). The paired result alone cannot explain the difference between Core and Full." }
   ],
 
-  // Core vs Full scaling analysis (Section 4.4 + Appendix Tables 10, 17, 18)
-  coreVsFullScaling: [
-    {
-      stage: "Isolated Non-Core",
-      kLabel: "1 group (non-Core)",
-      delta: -5.9,
-      isQualitative: true,
-      displayDelta: "Full > Core",
-      headline: "Full leads on isolated non-Core shifts (97.8–99.0%); Core still retains 91.0–94.5%",
-      detail: "Appendix Table 13: Contact (Core 94.5 vs Full 98.5%), Inertia (91.0 vs 97.8%), Initial state (92.0 vs 99.0%). On all 4 Core groups, Core leads Full (Act 69.3 vs 63.4, Mass 92.1 vs 87.3, Dist 68.0 vs 62.9, COM 71.1 vs 69.0)."
-    },
-    {
-      stage: "3 Active Groups",
-      kLabel: "3-group (35 combos)",
-      delta: 0.88,
-      displayDelta: "+0.88 pp",
-      headline: "Core pulls ahead immediately on 3-way joint OOD combinations (20 / 35 wins)",
-      detail: "Appendix Table 25 (fixed-checkpoint sweep): Core mean 57.27% vs. Full mean 56.39% (+0.88 pp, 20 Core wins vs. 15 Full wins)."
-    },
-    {
-      stage: "4 Active Groups",
-      kLabel: "4-group (35 combos)",
-      delta: 3.84,
-      displayDelta: "+3.84 pp",
-      headline: "Core's advantage quadruples at 4 simultaneous shifts (22 / 35 wins)",
-      detail: "Appendix Table 25: Core mean 46.55% vs. Full mean 42.71% (+3.84 pp, 22 Core wins vs. 13 Full wins)."
-    },
-    {
-      stage: "5 Active Groups",
-      kLabel: "5-group (21 combos)",
-      delta: 6.75,
-      displayDelta: "+6.75 pp",
-      headline: "Core widens its lead to +6.75 pp on 5-way joint shifts (15 / 21 wins)",
-      detail: "Appendix Table 25: Core mean 39.06% vs. Full mean 32.31%. Across all 91 combinations (3–5 groups): Core 48.94% vs. Full 45.57% (+3.37 pp, 57/91 wins)."
-    },
-    {
-      stage: "7 Groups (OOD-all)",
-      kLabel: "7-group (5 seeds)",
-      delta: 8.70,
-      displayDelta: "+8.70 pp",
-      headline: "Across 5 independent training seeds, Core beats Full by +8.7 pp on OOD-all",
-      detail: "Table 2: Core 36.8 ± 2.5% vs. Full 28.1 ± 1.8% OOD-all (CS-AUC 62.5 vs. 59.1%) using ~45k vs ~60k updates. On targeted Core + 1 non-Core shifts (App. Table 24): +12.6 (contact), +10.0 (inertia), +10.2 pp (initial state)."
-    }
+  // Table 25. Each row summarizes the same two fixed checkpoints.
+  jointSweep: [
+    { groups: 3, n: 35, core: 57.27, full: 56.39, wins: 20 },
+    { groups: 4, n: 35, core: 46.55, full: 42.71, wins: 22 },
+    { groups: 5, n: 21, core: 39.06, full: 32.31, wins: 15 }
   ],
 
   // Table 2: Method comparison & ablations (exact paper numbers, 5 training seeds except Linear†)
@@ -382,7 +341,7 @@ window.HORIZON_DATA = {
       baseErr: 0.106, baseErrSd: 0.002,
       csAuc: 62.5, csAucSd: 1.2,
       budget: "~45k updates",
-      note: "Highest OOD-all success (+17.0 pp vs ADR, +14.1 pp vs GRAM) and highest CS-AUC with low nominal Base error (final accepted checkpoint)."
+      note: "Core had the highest mean OOD-all success and CS-AUC. It led ADR by 17.0 pp and GRAM by 14.1 pp on OOD-all."
     },
     {
       id: "base_dr",
@@ -393,7 +352,7 @@ window.HORIZON_DATA = {
       baseErr: 0.076, baseErrSd: 0.001,
       csAuc: 41.4, csAucSd: 0.7,
       budget: "~45k updates",
-      note: "Lowest Base tracking error (0.076), illustrating the nominal-tracking trade-off, but collapses under joint OOD shifts."
+      note: "Lowest Base tracking error (0.076), illustrating the nominal-tracking trade-off, with 17.4% OOD-all success."
     },
     {
       id: "direct_wide",
@@ -404,7 +363,7 @@ window.HORIZON_DATA = {
       baseErr: 0.079, baseErrSd: 0.001,
       csAuc: 44.9, csAucSd: 0.7,
       budget: "~45k updates",
-      note: "Trains at 4 Core search limits from update 0; lowest OOD-all success (10.3%) proves broad exposure alone does not build joint control."
+      note: "Direct-wide uses all four Core search limits from the first update. OOD-all also shifts the three remaining groups. Success was 10.3%."
     },
     {
       id: "openai_adr",
@@ -436,8 +395,8 @@ window.HORIZON_DATA = {
       ood: 22.0, oodSd: 1.9,
       baseErr: 0.196, baseErrSd: 0.004,
       csAuc: 51.4, csAucSd: 0.8,
-      budget: "1,500 pre-collapse",
-      note: "Returns last successful pre-expansion checkpoint (1,500 updates; SD across 5 eval seeds). Later saved 14k checkpoint collapses to 2.6% OOD-all / 1.1% CS-AUC."
+      budget: "1.5k checkpoint",
+      note: "One run, five evaluation seeds. The returned checkpoint is at 1,500 updates. Training stopped early with a 26k cap. The last saved checkpoint at 14k scored 2.6% on OOD-all and 1.1% CS-AUC."
     },
     {
       id: "doraemon",
@@ -448,7 +407,7 @@ window.HORIZON_DATA = {
       baseErr: 0.182, baseErrSd: 0.001,
       csAuc: 54.8, csAucSd: 1.0,
       budget: "~45k updates",
-      note: "Beta-distribution entropy maximization with KL backup retraction only — without state restoration, OOD-all remains 18.9%."
+      note: "DORAEMON adapts a Beta distribution under success and KL constraints. It reached 18.9% OOD-all success."
     },
     {
       id: "gram",
