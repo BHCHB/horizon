@@ -1150,61 +1150,6 @@ input[type="range"]::-webkit-slider-thumb {
 .spark-bar { width: 62px; height: 6px; background: #e8eef5; border-radius: 999px; overflow: hidden; flex-shrink: 0; }
 .spark-fill { height: 100%; border-radius: 999px; }
 
-/* ---------- Tabbed Config & Protocol Viewer (tune-to-learn signature!) ---------- */
-.underline-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 22px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 18px;
-}
-
-.utab {
-  border: none;
-  background: transparent;
-  padding: 10px 2px;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  transition: color 0.14s, border-color 0.14s;
-}
-
-.utab:hover { color: var(--ink); }
-.utab.active { color: var(--ink); border-bottom-color: var(--ink); }
-
-.utab-tag {
-  font-family: var(--font-mono);
-  font-size: 0.63rem;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 4px;
-  text-transform: uppercase;
-}
-.utab-tag.core { background: var(--bg-tint); color: var(--navy); }
-.utab-tag.sim { background: var(--amber-soft); color: var(--amber); }
-
-.config-pane { display: none; }
-.config-pane.active { display: block; }
-
-.yaml-block {
-  background: #fafbfd;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px 18px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  line-height: 1.7;
-  color: var(--ink-2);
-  overflow-x: auto;
-  margin: 0;
-}
-
 /* ---------- Paper Figure Strip ---------- */
 .paper-fig-wrap {
   margin-top: 18px;

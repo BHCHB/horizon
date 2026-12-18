@@ -72,7 +72,6 @@
         <a class="toc-f-pill" href="#f3" title="F3: Pairwise Interactions & Core vs Full">F3</a>
         <a class="toc-f-pill" href="#f4" title="F4: Method Benchmarks & Trade-offs">F4</a>
       </span>
-      <a class="toc-link" href="#protocol">Protocol</a>
       <a class="toc-link" href="#hardware">Hardware</a>
       <a class="toc-link" href="#bibtex">BibTeX</a>
     </div>
@@ -631,91 +630,11 @@
     </div>
   </section>
 
-  <!-- ==================== 04 · TABBED PROTOCOL & SPECS (tune-to-learn DNA) ==================== -->
-  <section class="sec" id="protocol">
-    <div class="container">
-      <div class="sec-head">
-        <span class="sec-num">04</span>
-        <h2 class="sec-title">Controller Architecture, Curriculum &amp; Evaluation Specification</h2>
-      </div>
-
-      <p class="editorial-lead">
-        Inspect the exact configuration underlying all experiments—combining a <strong>2-layer causal Decoder-Only Transformer with 32-step RoPE KV-cache</strong>, asymmetric privileged PPO critic, procedural morphologies, and strict dual-criterion evaluation.
-      </p>
-
-      <div class="underline-tabs" role="tablist">
-        <button class="utab active" data-cfg-tab="actor"><span class="utab-tag core">ACTOR</span> Transformer Policy</button>
-        <button class="utab" data-cfg-tab="curriculum"><span class="utab-tag core">GATE</span> Curriculum &amp; PPO</button>
-        <button class="utab" data-cfg-tab="eval"><span class="utab-tag sim">EVAL</span> Success &amp; AUC Criteria</button>
-        <button class="utab" data-cfg-tab="morph"><span class="utab-tag sim">SIM</span> Procedural Bodies</button>
-      </div>
-
-      <div class="config-pane active" data-cfg-pane="actor">
-<pre class="yaml-block"># Deployed Actor &amp; Privileged Critic (Strictly audited against Appendix Table 7)
-policy_class:          "2-layer Causal Decoder-Only Transformer"
-embedding_dim:         128       # 8 attention heads (head_dim = 16)
-transformer_layers:    2
-attention_heads:       8
-feedforward_dim:       512       # GELU activation + LayerNorm
-kv_cache_window:       32 steps  # 0.64 s temporal context at 50 Hz control
-positional_encoding:   RoPE (base = 10000)
-init_action_noise_std: 1.2
-inputs_per_step:       [o_t (proprioception), c_t (velocity cmd), a_{t-1} (prev action)]
-deployment_action:     deterministic mean μ_t  (fixed weights; zero privileged labels)
-
-privileged_critic (PPO training only):
-  critic_hidden_dims:         [512, 256, 128]
-  privileged_encoder_hidden:  64
-  obs_normalizer:             EmpiricalNormalization (restored on rollback; frozen at eval)</pre>
-      </div>
-
-      <div class="config-pane" data-cfg-pane="curriculum">
-<pre class="yaml-block"># HORIZON (Core) Curriculum &amp; PPO Settings (Strictly audited against Appendix Tables 6 &amp; 8)
-core_expanded_groups:    [actuation, mass, disturbance, COM]
-base_held_groups:        [contact, inertia, initial_state]
-selection_mode:          focused (seed-shuffled queue; 1 candidate group per phase)
-
-phase_budget:            max 1,500 PPO updates / phase (recent 500 aggregated for L_k)
-retry_interp (α):        0.4       # f_cand = f★ + α * (f⁻ - f★)   [App. Tab. 19: α=0.2→25.98%, 0.4→33.98%, 0.6→28.08%]
-feasibility_gate (L_k):  e_k ≤ 0.50  AND  ℓ_k ≥ 0.85
-retention_gate (C_k):    e_{k|★} ≤ 1.05 · e★  AND  R_{k|★} ≥ R★ - 0.05 · |R★|  (one-rollout ≤ 1,000 steps)
-rollback_on_failure:     true      # restores actor, critic, optimizer, LR, normalizers, sim/RNG snapshot; clears KV &amp; PPO buffers
-
-ppo_settings (Appendix Table 8):
-  steps_per_env: 24   |   learning_epochs: 8   |   minibatches: 4
-  learning_rate: 5e-5 (adaptive, target KL = 0.01)   |   entropy_coef: 0.01
-  gamma: 0.99   |   GAE lam: 0.95   |   clip_range: 0.2   |   value_loss_coef: 1.0 (clipped)   |   max_grad_norm: 1.0</pre>
-      </div>
-
-      <div class="config-pane" data-cfg-pane="eval">
-<pre class="yaml-block"># Fixed-Policy Evaluation Protocol (Section 4.1)
-episode_horizon:         1,000 control steps (20.0 s at 50 Hz; 200 Hz physics, decimation=4)
-episode_success_rule:    (steps_survived ≥ 950)  AND  (planar MAE velocity error &lt; 0.4 m/s, excl. yaw)
-
-ood_all_evaluation:      All 7 physical groups simultaneously at maximum search-limit intervals (s = 1.0)
-common_severity_path:    Linear interpolation of every interval from Base (s=0.0) to search limit (s=1.0)
-cs_auc_metric:           Trapezoidal integral of success (%) along shared path s ∈ [0, 1]  (scale 0–100)
-budget_accounting:       Includes Base init, failed phases, and retries (~45k Core, ~60k Full); retention rollouts excluded</pre>
-      </div>
-
-      <div class="config-pane" data-cfg-pane="morph">
-<pre class="yaml-block"># Procedural Bodies (metamorphosis / go2_scaled)
-reference_anchor:        Unitree Go2 URDF (3-joint leg topology: hip / thigh / calf)
-per_env_scaling:
-  body_length:           [0.84, 1.16]
-  body_width / height:   [0.88, 1.12]
-  leg_length:            [0.84, 1.16]   (thigh/calf ratio offset [-0.12, 0.12])
-  thigh_radius:          [0.85, 1.15]   |   calf_radius: [0.90, 1.10]
-link_inertial_scaling:   Derived consistently from scaled geometry across parallel environments</pre>
-      </div>
-    </div>
-  </section>
-
-  <!-- ==================== 05 · HARDWARE TRANSFER & SWISS VIDEO PLAYER ==================== -->
+  <!-- ==================== 04 · HARDWARE TRANSFER & SWISS VIDEO PLAYER ==================== -->
   <section class="sec" id="hardware">
     <div class="container">
       <div class="sec-head">
-        <span class="sec-num">05</span>
+        <span class="sec-num">04</span>
         <h2 class="sec-title">Fixed-Weight Hardware Transfer &amp; Supplementary Video</h2>
       </div>
 
@@ -761,11 +680,11 @@ link_inertial_scaling:   Derived consistently from scaled geometry across parall
     </div>
   </section>
 
-  <!-- ==================== 06 · BIBTEX ==================== -->
+  <!-- ==================== 05 · BIBTEX ==================== -->
   <section class="sec" id="bibtex">
     <div class="container">
       <div class="sec-head">
-        <span class="sec-num">06</span>
+        <span class="sec-num">05</span>
         <h2 class="sec-title">BibTeX</h2>
       </div>
 

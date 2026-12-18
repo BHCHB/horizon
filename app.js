@@ -1,5 +1,5 @@
 // Page Interactions: Sticky Sub-TOC & F1–F4 Spy, Pseudocode Diff Inspector,
-// Tabbed Protocol Viewer, Swiss Video Chapters (Range-compatible), Lightbox, BibTeX Copy
+// Diagnostic Router, Swiss Video Chapters (Range-compatible), Lightbox, BibTeX Copy
 
 (function () {
   const DIFF_NOTES = {
@@ -59,20 +59,6 @@
           lines.forEach(l => { l.style.fontWeight = ""; });
           line.style.fontWeight = "700";
         }
-      });
-    });
-  }
-
-  function initConfigTabs() {
-    const tabs = document.querySelectorAll("[data-cfg-tab]");
-    const panes = document.querySelectorAll("[data-cfg-pane]");
-    if (!tabs.length) return;
-
-    tabs.forEach(tab => {
-      tab.addEventListener("click", () => {
-        const key = tab.dataset.cfgTab;
-        tabs.forEach(t => t.classList.toggle("active", t === tab));
-        panes.forEach(p => p.classList.toggle("active", p.dataset.cfgPane === key));
       });
     });
   }
@@ -194,7 +180,6 @@
     initScrollSpy();
     initPseudocodeDiff();
     initDiagnosticRouter();
-    initConfigTabs();
     initSwissVideoChapters();
     initLightbox();
     initBibtexCopy();
