@@ -170,12 +170,37 @@
     });
   }
 
+  function initDiagnosticRouter() {
+    const cards = Array.from(document.querySelectorAll("[data-router-pick]"));
+    if (!cards.length) return;
+
+    cards.forEach(card => {
+      card.addEventListener("click", () => {
+        const pick = card.dataset.routerPick;
+        cards.forEach(c => c.classList.toggle("picked", c === card));
+
+        if (pick === "wide") {
+          const pt = document.querySelector('#benchScatterSvg [data-method-id="direct_wide"]');
+          if (pt) pt.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        } else if (pick === "adaptive") {
+          const line = document.querySelector('[data-diff-note="warn_retract"]');
+          if (line) line.click();
+        } else if (pick === "all_groups") {
+          const pairTab = document.querySelector('[data-comp-view="pairs"]');
+          if (pairTab) pairTab.click();
+          const bars = document.querySelectorAll("[data-pair-bar]");
+          if (bars.length) bars[bars.length - 1].click();
+        }
+      });
+    });
+  }
+
   window.addEventListener("DOMContentLoaded", () => {
     initScrollSpy();
     const section=document.getElementById(location.hash.slice(1));
     if(section && section.matches('section,article')) section.scrollIntoView({behavior:'instant'});
     initPseudocodeDiff();
-
+    initDiagnosticRouter();
     initSwissVideoChapters();
     initLightbox();
     initBibtexCopy();

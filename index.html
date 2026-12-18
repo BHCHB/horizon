@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2f7b984f10" />
+  <link rel="stylesheet" href="styles.css?v=1af61fd38c" />
 </head>
 <body>
 
@@ -104,6 +104,28 @@
         <p><b>Simulation success</b> requires at least 950 of 1,000 control steps and a mean absolute planar velocity error below 0.4 m/s. Yaw error is excluded. The policies track commands on flat terrain.</p>
         <p><b>Range reach</b> measures how far a training interval extends toward its configured limit. <b>OOD-all</b> tests success with all seven groups at their search limits. <b>CS-AUC</b> integrates success over five severity levels between Base and the limits. The restoration tests vary only the failed group. Differences in rates are given in percentage points (pp).</p>
       </details>
+    </div>
+  </section>
+
+  <section class="router-band" id="questions" aria-labelledby="questions-title">
+    <div class="container">
+      <div class="router-eyebrow">Before we dig deeper into physical-domain randomization —</div>
+      <h2 class="router-heading" id="questions-title">How do you design your domain randomization?</h2>
+      <div class="router-cards">
+        <a class="router-card" href="#f4" data-router-pick="wide" style="--rc-color:#7c5295;">
+          <div class="rc-title">Randomize Wide from Day One</div>
+          <p>I set wide physical ranges from the start and let RL adapt across the whole space.</p>
+        </a>
+        <a class="router-card" href="#method" data-router-pick="adaptive" style="--rc-color:#15466e;">
+          <div class="rc-title">Expand &amp; Back Off on Failure</div>
+          <p>I widen ranges as performance improves, and shrink them back on failure.</p>
+        </a>
+        <a class="router-card" href="#f3" data-router-pick="all_groups" style="--rc-color:#2d8659;">
+          <div class="rc-title">Randomize Everything at Once</div>
+          <p>I randomize every physical property at once to maximize coverage.</p>
+        </a>
+      </div>
+      <div class="router-foot">Pick one to jump to the most relevant section — or just scroll through everything.</div>
     </div>
   </section>
 
@@ -684,6 +706,6 @@
   <script src="sim_engine.js?v=6bff90c003"></script>
   <script src="animations.js?v=86055252f9"></script>
   <script src="charts.js?v=1a7b537c82"></script>
-  <script src="app.js?v=f9fe8ff077"></script>
+  <script src="app.js?v=99c3ba6ca6"></script>
 </body>
 </html>
