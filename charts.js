@@ -451,7 +451,7 @@
 
     const presets = {
       cs_ood: {
-        xKey: "csAuc", xSd: "csAucSd", xLabel: "CS-AUC (%) ↑", xMin: 24, xMax: 73, invertX: false,
+        xKey: "csAuc", xSd: "csAucSd", xLabel: "CS-AUC (%) ↑", xMin: 24, xMax: 68, invertX: false,
         yKey: "ood",   ySd: "oodSd",   yLabel: "OOD-all Success (%) ↑", yMin: 5, yMax: 42,
         callout: "Key Finding: OpenAI ADR (61.5%) and w/o rollback (60.9%) nearly match HORIZON in CS-AUC (62.5%), yet drop sharply at the strongest joint shift (19.8% and 27.8% vs 36.8%)."
       },
@@ -504,34 +504,13 @@
         grid += `<text x="${padL - 8}" y="${gy + 3}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748b">${Math.round(yv)}</text>`;
       }
 
-      // Highlight annotation for CS-AUC vs OOD divergence (placed cleanly in open right margin)
-      let annotation = "";
-      if (activePreset === "cs_ood") {
-        const core = DATA.table2.find(m => m.id === "horizon_core");
-        const adr = DATA.table2.find(m => m.id === "openai_adr");
-        const x1 = mx(core.csAuc), y1 = my(core.ood);
-        const x2 = mx(adr.csAuc), y2 = my(adr.ood);
-        const bx = Math.max(x1, x2) + 18;
-        const midY = (y1 + y2) / 2;
-        annotation = `
-          <path d="M ${x1 + 9} ${y1} L ${bx} ${y1} L ${bx} ${y2} L ${x2 + 8} ${y2}" fill="none" stroke="#15466e" stroke-width="1.35" stroke-dasharray="4 3" opacity="0.72"/>
-          <rect x="${bx - 36}" y="${midY - 11}" width="84" height="22" rx="5" fill="#eef4fa" stroke="rgba(21,70,110,0.32)"/>
-          <text x="${bx + 6}" y="${midY + 3}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#15466e">+17.0 pp</text>
-        `;
-      } else if (activePreset === "err_ood") {
-        annotation = `
-          <rect x="${padL + 8}" y="${padT + 8}" width="122" height="22" rx="5" fill="#ecf7f1" stroke="rgba(45,134,89,0.3)"/>
-          <text x="${padL + 69}" y="${padT + 22}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="#2d8659">↖ Pareto Optimal</text>
-        `;
-      }
-
       // Per-preset hand-tuned label offsets guaranteeing zero overlap
       const labelOffsets = {
         cs_ood: {
-          horizon_core: [-12, 4, "end"],
-          horizon_full: [-11, -10, "end"],
-          wo_rollback:  [-11, 15, "end"],
-          openai_adr:   [-10, 16, "end"],
+          horizon_core: [-10, 4, "end"],
+          horizon_full: [-10, -9, "end"],
+          wo_rollback:  [-10, 14, "end"],
+          openai_adr:   [-10, 14, "end"],
           doraemon:     [-10, 4, "end"],
           linear:       [-9, -9, "end"],
           base_dr:      [-10, 3, "end"],
@@ -541,10 +520,10 @@
           active_dr:    [10, 4, "start"]
         },
         err_ood: {
-          horizon_core: [12, 4, "start"],
-          horizon_full: [-11, 4, "end"],
-          wo_rollback:  [11, 4, "start"],
-          openai_adr:   [11, 4, "start"],
+          horizon_core: [10, 4, "start"],
+          horizon_full: [-10, 4, "end"],
+          wo_rollback:  [10, 4, "start"],
+          openai_adr:   [10, 4, "start"],
           linear:       [-10, -8, "end"],
           doraemon:     [-10, 4, "end"],
           base_dr:      [10, -4, "start"],
@@ -554,7 +533,7 @@
           active_dr:    [-10, 4, "end"]
         },
         err_cs: {
-          horizon_core: [12, -9, "start"],
+          horizon_core: [10, -9, "start"],
           horizon_full: [-10, 12, "end"],
           openai_adr:   [10, -8, "start"],
           wo_rollback:  [10, 15, "start"],
@@ -568,16 +547,14 @@
         }
       };
 
-      // Points with ±SD crosshairs
+      // Clean plain scatter dots
       const points = DATA.table2.map(m => {
         const cx = mx(m[cfg.xKey]);
         const cy = my(m[cfg.yKey]);
-        const dx = Math.abs(mx(m[cfg.xKey] + m[cfg.xSd]) - cx);
-        const dy = Math.abs(my(m[cfg.yKey] + m[cfg.ySd]) - cy);
         const col = catColor[m.category];
         const isSel = m.id === selectedId;
         const isCore = m.id === "horizon_core";
-        const r = isCore ? 8.5 : (isSel ? 7.5 : 6);
+        const r = isSel ? 7 : 6;
 
         const [ox, oy, anchor] = (labelOffsets[activePreset] && labelOffsets[activePreset][m.id]) || [10, 4, "start"];
         const lx = cx + ox;
@@ -585,10 +562,8 @@
 
         return `
           <g class="scatter-pt" data-method-id="${m.id}" style="cursor:pointer;">
-            <line x1="${cx - dx}" y1="${cy}" x2="${cx + dx}" y2="${cy}" stroke="${col}" stroke-width="1.5" opacity="0.65"/>
-            <line x1="${cx}" y1="${cy - dy}" x2="${cx}" y2="${cy + dy}" stroke="${col}" stroke-width="1.5" opacity="0.65"/>
-            ${isSel ? `<circle cx="${cx}" cy="${cy}" r="${r + 5}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="3 2"/>` : ""}
-            <circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="#ffffff" stroke-width="2"/>
+            ${isSel ? `<circle cx="${cx}" cy="${cy}" r="${r + 3.5}" fill="none" stroke="${col}" stroke-width="1.5" opacity="0.45"/>` : ""}
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="${col}" stroke="#ffffff" stroke-width="1.8"/>
             <text x="${lx}" y="${ly}" text-anchor="${anchor}" font-family="Inter, sans-serif" font-size="${isCore || isSel ? 11 : 10}" font-weight="${isCore || isSel ? 700 : 500}" fill="${isCore ? "#0f172a" : "#334155"}">${m.name}</text>
           </g>
         `;
@@ -601,7 +576,6 @@
         <line x1="${padL}" y1="${padT + ph}" x2="${padL + pw}" y2="${padT + ph}" stroke="#94a3b8" stroke-width="1.2"/>
         <text x="${padL + pw / 2}" y="${H - 10}" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155">${cfg.xLabel}</text>
         <text x="16" y="${padT + ph / 2}" transform="rotate(-90 16 ${padT + ph / 2})" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#334155">${cfg.yLabel}</text>
-        ${annotation}
         ${points}
       `;
 
